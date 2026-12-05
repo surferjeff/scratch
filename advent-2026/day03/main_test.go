@@ -5,15 +5,37 @@ import (
 	"testing"
 )
 
+func testCountSquares(t *testing.T, input string, expect int) {
+	got := CountSquares(strings.TrimSpace(input))
+	if got != expect {
+		t.Errorf("CountSquares() = %d, want %d", got, expect)
+	}
+}
+
 func TestCountSquaresSimple(t *testing.T) {
-	input := strings.TrimSpace(`
+	testCountSquares(t, `
 		#.#
 		...
-		#.#`)
+		#.#`, 1)
+}
 
-	got := CountSquares(input)
-	want := 1
-	if got != want {
-		t.Errorf("CountSquares() = %d, want %d", got, want)
-	}
+func TestCountSquaresFull(t *testing.T) {
+	testCountSquares(t, `
+		###
+		###
+		###`, 5)
+}
+
+func TestCountSquaresOverlapping(t *testing.T) {
+	testCountSquares(t, `
+		##.
+		###
+		.##`, 2)
+}
+
+func TestCountSquaresNone(t *testing.T) {
+	testCountSquares(t, `
+		##.
+		#.#
+		.##`, 0)
 }

@@ -20,6 +20,7 @@ func CountSquares(text string) int {
 	width := len(strings.TrimSpace(lines[0]))
 	ups := make([]BitVec, width)
 	upLefts := make([]BitVec, width)
+	nextUpLefts := make([]BitVec, width)
 	for i, line := range lines {
 		line = strings.TrimSpace(line)
 		var left BitVec
@@ -30,9 +31,17 @@ func CountSquares(text string) int {
 				squareCount += anded.CountOnes()
 			}
 			ups[j].Push(isTree)
-			upLefts[j].Push(isTree)
+
+			var diag BitVec
+			if j > 0 {
+				diag = upLefts[j-1]
+			}
+			diag.Push(isTree)
+			nextUpLefts[j] = diag
+
 			left.Push(isTree)
 		}
+		upLefts, nextUpLefts = nextUpLefts, upLefts
 	}
 	return squareCount
 }
