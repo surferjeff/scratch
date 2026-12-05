@@ -14,14 +14,18 @@ func main() {
 	text := string(bytes)
 	lines := strings.Split(text, "\n")
 	squareCount := 0
-	var up, upLeft BitVec
+	width := len(strings.TrimSpace(lines[0]))
+	ups := make([]BitVec, width)
+	upLefts := make([]BitVec, width)
 	for i, line := range lines {
 		line = strings.TrimSpace(line)
 		var left BitVec
+		nextUps := make([]BitVec, 0, width)
+		nextUpLefts := make([]BitVec, 0, width)
 		for j, c := range line {
 			isTree := c == '#'
 			if isTree {
-				anded := AndVecs(&left, &up, &upLeft, min(i, j))
+				anded := AndVecs(&left, &ups[j], &upLefts[j], min(i, j))
 				squareCount += anded.CountOnes()
 			}
 			left.Push(isTree)
