@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 	"math/bits"
 	"os"
 	"strings"
@@ -23,42 +22,8 @@ type Point struct {
 	row, col int
 }
 
-type Segment struct {
-	// Keeping length and slope is redundant.
-	lengthSquared int
-	slope         Slope
-}
-
 type Slope struct {
 	dcol, drow int
-}
-
-// gcd returns the greatest common divisor of a and b using Euclid's algorithm.
-func gcd(a, b int) int {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	if a < 0 {
-		return -a
-	}
-	return a
-}
-
-func SlopeFrom(dcol, drow int) Slope {
-	if dcol == 0 {
-		return Slope{0, 1}
-	}
-	if drow == 0 {
-		return Slope{1, 0}
-	}
-	divisor := gcd(drow, dcol)
-	drow /= divisor
-	dcol /= divisor
-	if drow < 0 {
-		drow = -drow
-		dcol = -dcol
-	}
-	return Slope{dcol: dcol, drow: drow}
 }
 
 func CountSkewedSquares(text string) int {
@@ -71,33 +36,34 @@ func CountSkewedSquares(text string) int {
 			}
 		}
 	}
-	segments := make(map[Segment][]Point)
+	slopes := make(map[Slope][]Point)
 	for i, a := range points {
 		for j := i + 1; j < len(points); j++ {
 			b := points[j]
-			drow := b.row - a.row
-			dcol := b.col - a.col
-			slope := SlopeFrom(dcol, drow)
-			lengthSquared := drow*drow + dcol*dcol
-			segment := Segment{lengthSquared, slope}
-			segments[segment] = append(segments[segment], a)
+			slope := Slope{
+				dcol: a.col - b.col,
+				drow: a.row - b.row,
+			}
+			slopes[slope] = append(slopes[slope], a)
 		}
 	}
-	for segment, pointList := range segments {
+	count := 0
+	for slope, pointList := range slopes {
 		points := make(map[Point]bool, len(pointList))
 		for _, point := range pointList {
 			points[point] = true
 		}
-		length := math.Sqrt(float64(segment.lengthSquared))
-		inv := segment.slope.inverse()
 		for _, point := range pointList {
-			match := Point {
-				col: point.col + length * inv.drow
+			match := Point{
+				row: point.row + slope.dcol,
+				col: point.col - slope.drow,
+			}
+			if points[match] {
+				count += 1
 			}
 		}
-
 	}
-	return len(segments)
+	return count >> 1
 }
 
 func CountSquares(text string) int {

@@ -12,6 +12,13 @@ func testCountSquares(t *testing.T, input string, expect int) {
 	}
 }
 
+func testCountSkewedSquares(t *testing.T, input string, expect int) {
+	got := CountSkewedSquares(strings.TrimSpace(input))
+	if got != expect {
+		t.Errorf("CountSquares() = %d, want %d", got, expect)
+	}
+}
+
 func TestCountSquaresSimple(t *testing.T) {
 	testCountSquares(t, `
 		#.#
@@ -38,4 +45,18 @@ func TestCountSquaresNone(t *testing.T) {
 		##.
 		#.#
 		.##`, 0)
+}
+
+func TestCountSkewedSquaresSimple(t *testing.T) {
+	testCountSkewedSquares(t, `
+		#.#
+		...
+		#.#`, 1)
+}
+
+func TestCountSkewedSquaresDiamond(t *testing.T) {
+	testCountSkewedSquares(t, `
+		.#.
+		#.#
+		.#.`, 1)
 }
