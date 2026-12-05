@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math/bits"
 	"os"
 	"strings"
@@ -11,7 +12,8 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	CountSquares(string(bytes))
+	count := CountSquares(string(bytes))
+	fmt.Printf("count: %v\n", count)
 }
 
 func CountSquares(text string) int {
