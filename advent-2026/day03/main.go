@@ -19,18 +19,18 @@ func CountSquares(text string) int {
 	squareCount := 0
 	width := len(strings.TrimSpace(lines[0]))
 	ups := make([]BitVec, width)
-	upLefts := make([]BitVec, width+1)
+	upLefts := make([]BitVec, width)
 	for i, line := range lines {
 		line = strings.TrimSpace(line)
 		var left BitVec
 		for j, c := range line {
 			isTree := c == '#'
-			if isTree {
-				anded := AndVecs(&left, &ups[j], &upLefts[j], min(i, j))
+			if j > 0 && isTree {
+				anded := AndVecs(&left, &ups[j], &upLefts[j-1], min(i, j))
 				squareCount += anded.CountOnes()
 			}
 			ups[j].Push(isTree)
-			upLefts[j+1].Push(isTree)
+			upLefts[j].Push(isTree)
 			left.Push(isTree)
 		}
 	}
