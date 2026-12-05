@@ -60,3 +60,25 @@ func TestCountSkewedSquaresDiamond(t *testing.T) {
 		#.#
 		.#.`, 1)
 }
+
+func TestCountSkewedSquares3(t *testing.T) {
+	testCountSkewedSquares(t, `
+.#...
+....#
+.....
+#....
+...#.
+`, 1)
+}
+
+func TestCountSkewedSquares6(t *testing.T) {
+	testCountSkewedSquares(t, `
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+`, 6)
+}
