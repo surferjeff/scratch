@@ -44,10 +44,10 @@ func gcd(a, b int) int {
 
 func SlopeFrom(dcol, drow int) Slope {
 	if dcol == 0 {
-		return Slope{1, 0}
+		return Slope{0, 1}
 	}
 	if drow == 0 {
-		return Slope{0, 1}
+		return Slope{1, 0}
 	}
 	divisor := gcd(drow, dcol)
 	drow /= divisor
