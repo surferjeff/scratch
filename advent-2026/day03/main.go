@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"math/bits"
 	"os"
 	"strings"
@@ -23,6 +24,7 @@ type Point struct {
 }
 
 type Segment struct {
+	// Keeping length and slope is redundant.
 	lengthSquared int
 	slope         Slope
 }
@@ -80,6 +82,20 @@ func CountSkewedSquares(text string) int {
 			segment := Segment{lengthSquared, slope}
 			segments[segment] = append(segments[segment], a)
 		}
+	}
+	for segment, pointList := range segments {
+		points := make(map[Point]bool, len(pointList))
+		for _, point := range pointList {
+			points[point] = true
+		}
+		length := math.Sqrt(float64(segment.lengthSquared))
+		inv := segment.slope.inverse()
+		for _, point := range pointList {
+			match := Point {
+				col: point.col + length * inv.drow
+			}
+		}
+
 	}
 	return len(segments)
 }
