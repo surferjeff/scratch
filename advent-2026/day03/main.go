@@ -5,6 +5,7 @@ import (
 	"math/bits"
 	"os"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -12,10 +13,12 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	start := time.Now()
 	count := CountSquares(string(bytes))
-	fmt.Printf("count: %v\n", count)
+	fmt.Printf("CountSquares count: %v (took %v)\n", count, time.Since(start))
+	start = time.Now()
 	count = CountSkewedSquares(string(bytes))
-	fmt.Printf("count: %v\n", count)
+	fmt.Printf("CountSquares count: %v (took %v)\n", count, time.Since(start))
 }
 
 type Point struct {
