@@ -14,6 +14,74 @@ func main() {
 	}
 	count := CountSquares(string(bytes))
 	fmt.Printf("count: %v\n", count)
+	count = CountSkewedSquares(string(bytes))
+	fmt.Printf("count: %v\n", count)
+}
+
+type Point struct {
+	row, col int
+}
+
+type Segment struct {
+	lengthSquared int
+	slope         Slope
+}
+
+type Slope struct {
+	dcol, drow int
+}
+
+// gcd returns the greatest common divisor of a and b using Euclid's algorithm.
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	if a < 0 {
+		return -a
+	}
+	return a
+}
+
+func SlopeFrom(dcol, drow int) Slope {
+	if dcol == 0 {
+		return Slope{1, 0}
+	}
+	if drow == 0 {
+		return Slope{0, 1}
+	}
+	divisor := gcd(drow, dcol)
+	drow /= divisor
+	dcol /= divisor
+	if drow < 0 {
+		drow = -drow
+		dcol = -dcol
+	}
+	return Slope{dcol: dcol, drow: drow}
+}
+
+func CountSkewedSquares(text string) int {
+	lines := strings.Split(strings.TrimSpace(text), "\n")
+	points := make([]Point, 0, 1024)
+	for row, line := range lines {
+		for col, c := range strings.TrimSpace(line) {
+			if c == '#' {
+				points = append(points, Point{row, col})
+			}
+		}
+	}
+	segments := make(map[Segment][]Point)
+	for i, a := range points {
+		for j := i + 1; j < len(points); j++ {
+			b := points[j]
+			drow := b.row - a.row
+			dcol := b.col - a.col
+			slope := SlopeFrom(dcol, drow)
+			lengthSquared := drow*drow + dcol*dcol
+			segment := Segment{lengthSquared, slope}
+			segments[segment] = append(segments[segment], a)
+		}
+	}
+	return len(segments)
 }
 
 func CountSquares(text string) int {
