@@ -13,6 +13,7 @@ func main() {
 	text := strings.TrimSpace(string(input))
 	measure(text)
 	sortKeys := [128]rune{}
+	// Sort order maximizes distance.
 	sortKeys['r'] = 0
 	sortKeys['v'] = 1
 	sortKeys['b'] = 2
