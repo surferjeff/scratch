@@ -11,28 +11,30 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	text := string(bytes)
-	lines := strings.Split(text, "\n")
+	CountSquares(string(bytes))
+}
+
+func CountSquares(text string) int {
+	lines := strings.Split(strings.TrimSpace(text), "\n")
 	squareCount := 0
 	width := len(strings.TrimSpace(lines[0]))
 	ups := make([]BitVec, width)
-	upLefts := make([]BitVec, width)
+	upLefts := make([]BitVec, width+1)
 	for i, line := range lines {
 		line = strings.TrimSpace(line)
 		var left BitVec
-		nextUps := make([]BitVec, 0, width)
-		nextUpLefts := make([]BitVec, 0, width)
 		for j, c := range line {
 			isTree := c == '#'
 			if isTree {
 				anded := AndVecs(&left, &ups[j], &upLefts[j], min(i, j))
 				squareCount += anded.CountOnes()
 			}
+			ups[j].Push(isTree)
+			upLefts[j+1].Push(isTree)
 			left.Push(isTree)
-			up.Push(isTree)
-			upLeft.Push(isTree)
 		}
 	}
+	return squareCount
 }
 
 type BitVec struct {
