@@ -11,6 +11,8 @@ func main() {
 	fmt.Printf("buttons: %v", buttons)
 	sum := EnumeratePresses(buttons)
 	fmt.Printf("part1: %v\n", sum)
+	sum2 := EnumeratePresses2(buttons)
+	fmt.Printf("part2: %v\n", sum2)
 }
 
 const (
@@ -165,5 +167,31 @@ func enumeratePresses(m Microwave, buttons []Button, count int, presses map[int]
 		m2.Press(button)
 		presses[m.n] = true
 		enumeratePresses(m2, buttons, count-1, presses)
+	}
+}
+
+func EnumeratePresses2(buttons []Button) int {
+	presses := make(map[int]bool)
+	var m Microwave
+	enumeratePresses2(m, buttons, presses)
+	sum := 0
+	for key := range presses {
+		sum += key
+	}
+	return sum
+}
+
+func enumeratePresses2(m Microwave, buttons []Button, presses map[int]bool) {
+	for _, button := range buttons {
+		m2 := m
+		m2.Press(button)
+		if m2.n > 9999 {
+			continue
+		}
+		if presses[m2.n] {
+			continue
+		}
+		presses[m.n] = true
+		enumeratePresses2(m2, buttons, presses)
 	}
 }
