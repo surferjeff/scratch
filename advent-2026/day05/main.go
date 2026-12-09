@@ -41,9 +41,32 @@ func (ps *ParseState) SkipWhiteSpace() {
 	}
 }
 
+func (ps *ParseState) Print() {
+	fmt.Printf("%v\n", string(ps.text))
+	for i := 0; i < ps.i; i++ {
+		fmt.Print(" ")
+	}
+	fmt.Println("^")
+}
+
 func parseButton(ps *ParseState) Button {
+	ps.Print()
 	ps.i += 1 // pass [
 	c := ps.text[ps.i]
+	if c >= '0' && c <= '9' {
+		n := parseNumber(ps)
+		d := ps.text[ps.i]
+		switch d {
+		case ']':
+			ps.i += 1
+			return Button{kind: number, a: n}
+		case '-':
+			ps.i += 2
+			m := parseNumber(ps)
+			ps.i += 1
+			return Button{kind: replace, a: n, b: m}
+		}
+	}
 	switch c {
 	case 'o':
 		ps.i += 4
@@ -61,28 +84,6 @@ func parseButton(ps *ParseState) Button {
 		n := parseNumber(ps)
 		ps.i += 1
 		return Button{kind: divide, a: n}
-	case '0':
-	case '1':
-	case '2':
-	case '3':
-	case '4':
-	case '5':
-	case '6':
-	case '7':
-	case '8':
-	case '9':
-		n := parseNumber(ps)
-		d := ps.text[ps.i]
-		switch d {
-		case ']':
-			ps.i += 1
-			return Button{kind: number, a: n}
-		case '-':
-			ps.i += 2
-			m := parseNumber(ps)
-			ps.i += 1
-			return Button{kind: replace, a: n, b: m}
-		}
 	}
 	panic("Not a button")
 }
@@ -93,6 +94,7 @@ func parseNumber(ps *ParseState) int {
 		c := ps.text[ps.i]
 		if c >= '0' && c <= '9' {
 			n = n*10 + (int(c) - '0')
+			ps.i += 1
 		} else {
 			return n
 		}
