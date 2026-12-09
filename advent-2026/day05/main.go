@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 func main() {
 	text := "[oct] [bksp] [6] [*9] [1->9] [/3] [*7] [0->9] [3]"
@@ -9,18 +12,18 @@ func main() {
 }
 
 const (
-	octal = iota
-	backspace
-	number
-	multiply
-	replace
-	divide
+	Octal = iota
+	Backspace
+	Append
+	Multiply
+	Replace
+	Divide
 )
 
 type Button struct {
-	kind int
-	a    int
-	b    int
+	Kind int
+	A    int
+	B    int
 }
 
 type ParseState struct {
@@ -59,31 +62,31 @@ func parseButton(ps *ParseState) Button {
 		switch d {
 		case ']':
 			ps.i += 1
-			return Button{kind: number, a: n}
+			return Button{Kind: Append, A: n}
 		case '-':
 			ps.i += 2
 			m := parseNumber(ps)
 			ps.i += 1
-			return Button{kind: replace, a: n, b: m}
+			return Button{Kind: Replace, A: n, B: m}
 		}
 	}
 	switch c {
 	case 'o':
 		ps.i += 4
-		return Button{kind: octal}
+		return Button{Kind: Octal}
 	case 'b':
 		ps.i += 5
-		return Button{kind: backspace}
+		return Button{Kind: Backspace}
 	case '*':
 		ps.i += 1
 		n := parseNumber(ps)
 		ps.i += 1
-		return Button{kind: multiply, a: n}
+		return Button{Kind: Multiply, A: n}
 	case '/':
 		ps.i += 1
 		n := parseNumber(ps)
 		ps.i += 1
-		return Button{kind: divide, a: n}
+		return Button{Kind: Divide, A: n}
 	}
 	panic("Not a button")
 }
@@ -108,4 +111,34 @@ func parseButtonList(text string) []Button {
 		buttons = append(buttons, parseButton(&ps))
 	}
 	return buttons
+}
+
+type Microwave struct {
+	n int
+}
+
+func (m *Microwave) Press(button Button) {
+	switch button.Kind {
+	case Multiply:
+		m.n *= button.A
+	case Divide:
+		m.n /= button.A
+	case Append:
+		if m.n == 0 {
+			m.n = button.A
+		} else {
+			a := fmt.Sprint(button.A)
+			n := fmt.Sprint(m.n)
+			fmt.Sscan(n+a, &m.n)
+		}
+	case Backspace:
+		m.n = m.n / 10
+	case Replace:
+		digits := fmt.Sprint(m.n)
+		text := strings.Replace(digits, fmt.Sprint(button.A), fmt.Sprint(button.B), -1)
+		fmt.Sscan(text, &m.n)
+	case Octal:
+		text := fmt.Sprintf("%o", m.n)
+		fmt.Sscan(text, &m.n)
+	}
 }

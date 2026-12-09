@@ -10,3 +10,24 @@ func TestParseButtonList(t *testing.T) {
 	buttons := parseButtonList(text)
 	fmt.Printf("buttons: %v", buttons)
 }
+
+func TestMicrowave(t *testing.T) {
+	var m Microwave
+	button := Button{Kind: Replace, A: 0, B: 3}
+	m.Press(button)
+	if m.n != 3 {
+		t.Fatal("Expected 3")
+	}
+	m.Press(Button{Kind: Multiply, A: 4})
+	if m.n != 12 {
+		t.Fatal("Expected 12")
+	}
+	m.Press(Button{Kind: Divide, A: 2})
+	if m.n != 6 {
+		t.Fatal("Expected 6")
+	}
+	m.Press(Button{Kind: Append, A: 123})
+	if m.n != 6123 {
+		t.Fatalf("Expected 6123, got %v", m.n)
+	}
+}
