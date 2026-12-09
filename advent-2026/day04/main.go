@@ -14,6 +14,14 @@ func main() {
 	}
 	text := strings.TrimSpace(string(input))
 	lines := strings.Split(text, "\n")
+	CountMatches(lines)
+	joined := strings.Join(lines, "")
+	var joinedLines []string
+	joinedLines = append(joinedLines, joined)
+	CountMatches(joinedLines)
+}
+
+func CountMatches(lines []string) int {
 	sum := 0
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
@@ -25,6 +33,7 @@ func main() {
 		sum += mm
 	}
 	fmt.Printf("Final Sum: %v\n", sum)
+	return sum
 }
 
 func MinMatch(barcode string) int {
