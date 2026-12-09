@@ -9,6 +9,8 @@ func main() {
 	text := "[oct] [bksp] [6] [*9] [1->9] [/3] [*7] [0->9] [3]"
 	buttons := parseButtonList(text)
 	fmt.Printf("buttons: %v", buttons)
+	sum := EnumeratePresses(buttons)
+	fmt.Printf("part1: %v\n", sum)
 }
 
 const (
