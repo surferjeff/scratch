@@ -13,3 +13,18 @@ func TestParse(t *testing.T) {
 	edges := ParseInput(input)
 	fmt.Println(edges)
 }
+
+func TestSample(t *testing.T) {
+	input := `
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+`
+	edges := ParseInput(input)
+	middle := FindMiddle(edges)
+	fmt.Printf("middle: %v\n", middle)
+}

@@ -2,8 +2,20 @@ package main
 
 import (
 	"fmt"
+	"io/fs"
+	"os"
 	"strings"
 )
+
+func main() {
+	input, err := fs.ReadFile(os.DirFS("."), "input.txt")
+	if err != nil {
+		panic(err)
+	}
+	edges := ParseInput(string(input))
+	middle := FindMiddle(edges)
+	fmt.Printf("part1: %v\n", middle)
+}
 
 func ParseInput(input string) map[int][]int {
 	edges := make(map[int][]int)
@@ -28,11 +40,34 @@ func ParseInput(input string) map[int][]int {
 }
 
 func FindMiddle(edges map[int][]int) int {
-	var edgeNodes []int
-	var nextGen map[int]bool
-	for key, val := range edges {
-		if len(val) == 3 {
-			edgeNodes = append(edgeNodes, key)
+	gen1 := make(map[int]bool)
+	visited := make(map[int]bool)
+	for node, val := range edges {
+		switch len(val) {
+		case 3: // An edge node
+			gen1[node] = true
+			visited[node] = true
+		case 2: // A corner
+			visited[node] = true
 		}
+	}
+	gen2 := make(map[int]bool)
+	for {
+		for node := range gen1 {
+			for _, node2 := range edges[node] {
+				if visited[node2] {
+					continue
+				}
+				visited[node2] = true
+				gen2[node2] = true
+			}
+		}
+		if len(gen2) < 2 {
+			for middle := range gen2 {
+				return middle
+			}
+		}
+		gen1 = gen2
+		gen2 = make(map[int]bool)
 	}
 }
