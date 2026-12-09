@@ -30,4 +30,12 @@ func TestMicrowave(t *testing.T) {
 	if m.n != 6123 {
 		t.Fatalf("Expected 6123, got %v", m.n)
 	}
+	m.Press(Button{Kind: Octal})
+	if m.n != 13753 {
+		t.Fatalf("Expected 13753, got %v", m.n)
+	}
+	m.Press(Button{Kind: Backspace})
+	if m.n != 1375 {
+		t.Fatalf("Expected 1375, got %v", m.n)
+	}
 }
