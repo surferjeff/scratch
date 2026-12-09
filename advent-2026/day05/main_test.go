@@ -39,3 +39,12 @@ func TestMicrowave(t *testing.T) {
 		t.Fatalf("Expected 1375, got %v", m.n)
 	}
 }
+
+func TestExample(t *testing.T) {
+	buttons := "[9] [*9] [/2] [1->9] [oct] [bksp]"
+	buttonList := parseButtonList(buttons)
+	sum := EnumeratePresses(buttonList)
+	if sum != 4268 {
+		t.Fatalf("Expected 4268, got %v", sum)
+	}
+}

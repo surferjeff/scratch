@@ -142,3 +142,26 @@ func (m *Microwave) Press(button Button) {
 		fmt.Sscan(text, &m.n)
 	}
 }
+
+func EnumeratePresses(buttons []Button) int {
+	presses := make(map[int]bool)
+	var m Microwave
+	enumeratePresses(m, buttons, 3, presses)
+	sum := 0
+	for key := range presses {
+		sum += key
+	}
+	return sum
+}
+
+func enumeratePresses(m Microwave, buttons []Button, count int, presses map[int]bool) {
+	if count < 0 {
+		return
+	}
+	for _, button := range buttons {
+		m2 := m
+		m2.Press(button)
+		presses[m.n] = true
+		enumeratePresses(m2, buttons, count-1, presses)
+	}
+}
