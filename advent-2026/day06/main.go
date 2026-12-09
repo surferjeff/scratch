@@ -26,3 +26,13 @@ func ParseInput(input string) map[int][]int {
 	}
 	return edges
 }
+
+func FindMiddle(edges map[int][]int) int {
+	var edgeNodes []int
+	var nextGen map[int]bool
+	for key, val := range edges {
+		if len(val) == 3 {
+			edgeNodes = append(edgeNodes, key)
+		}
+	}
+}
