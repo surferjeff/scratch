@@ -14,6 +14,7 @@ func main() {
 	}
 	text := strings.TrimSpace(string(input))
 	lines := strings.Split(text, "\n")
+	sum := 0
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
 		if line == "" {
@@ -21,11 +22,13 @@ func main() {
 		}
 		mm := MinMatch(line)
 		fmt.Printf("%v\t%v\n", mm, line)
+		sum += mm
 	}
+	fmt.Printf("Final Sum: %v\n", sum)
 }
 
 func MinMatch(barcode string) int {
-	for i := 1; i+1 < len(barcode); i++ {
+	for i := 1; i < len(barcode); i++ {
 		if CanWrap([]byte(barcode), i) {
 			return i
 		}
