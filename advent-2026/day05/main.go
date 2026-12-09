@@ -191,7 +191,7 @@ func enumeratePresses2(m Microwave, buttons []Button, presses map[int]bool) {
 		if presses[m2.n] {
 			continue
 		}
-		presses[m.n] = true
+		presses[m2.n] = true
 		enumeratePresses2(m2, buttons, presses)
 	}
 }
