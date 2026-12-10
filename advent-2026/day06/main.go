@@ -39,7 +39,13 @@ func ParseInput(input string) map[int][]int {
 	return edges
 }
 
-func FindMiddle(edges map[int][]int) int {
+type Middle struct {
+	id    int
+	depth int
+}
+
+func FindMiddle(edges map[int][]int) Middle {
+	genCount := 0
 	gen1 := make(map[int]bool)
 	visited := make(map[int]bool)
 	for node, val := range edges {
@@ -53,6 +59,7 @@ func FindMiddle(edges map[int][]int) int {
 	}
 	gen2 := make(map[int]bool)
 	for {
+		genCount += 1
 		for node := range gen1 {
 			for _, node2 := range edges[node] {
 				if visited[node2] {
@@ -64,10 +71,19 @@ func FindMiddle(edges map[int][]int) int {
 		}
 		if len(gen2) < 2 {
 			for middle := range gen2 {
-				return middle
+				return Middle{id: middle, depth: genCount}
 			}
 		}
 		gen1 = gen2
 		gen2 = make(map[int]bool)
 	}
+}
+
+type KnownCoord struct {
+	x, y int
+	id   int
+}
+
+type Coord struct {
+	x, y int
 }
