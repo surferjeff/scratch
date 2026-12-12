@@ -148,6 +148,35 @@ func (g Grid) set(x, y, val int) {
 	g.array[y*g.dim+x] = val
 }
 
+func (g Grid) flipX() Grid {
+	flipped := makeGrid(g.dim)
+	for y := 0; y < g.dim; y++ {
+		for x := 0; x < g.dim; x++ {
+			flipped.set(x, y, g.get(g.dim-x-1, y))
+		}
+	}
+	return flipped
+}
+
+func (g Grid) flipY() Grid {
+	flipped := makeGrid(g.dim)
+	for y := 0; y < g.dim; y++ {
+		for x := 0; x < g.dim; x++ {
+			flipped.set(x, y, g.get(x, g.dim-y-1))
+		}
+	}
+	return flipped
+}
+
+func (g Grid) print() {
+	for y := 0; y < g.dim; y++ {
+		for x := 0; x < g.dim; x++ {
+			fmt.Printf("%v\t", g.get(x, y))
+		}
+		fmt.Println()
+	}
+}
+
 type Coord struct {
 	x, y int
 }

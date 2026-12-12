@@ -41,10 +41,18 @@ func TestGrid(t *testing.T) {
 `
 	links := ParseInput(input)
 	grid := Part2(links)
-	for y := 0; y < grid.dim; y++ {
-		for x := 0; x < grid.dim; x++ {
-			fmt.Printf("%v\t", grid.get(x, y))
-		}
-		fmt.Println()
-	}
+	grid.print()
+	fmt.Println()
+
+	flipX := grid.flipX()
+	flipX.print()
+	fmt.Println()
+
+	flipY := grid.flipY()
+	flipY.print()
+	fmt.Println()
+
+	flipXY := flipX.flipY()
+	flipXY.print()
+	fmt.Println()
 }
