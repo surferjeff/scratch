@@ -79,7 +79,7 @@ func FindMiddle(links map[int][]int) Middle {
 	}
 }
 
-func Part2(links map[int][]int) {
+func Part2(links map[int][]int) Grid {
 	// Find a corner, call it the origin.
 	var origin int
 	for node, val := range links {
@@ -128,6 +128,7 @@ func Part2(links map[int][]int) {
 		}
 		row = nextRow
 	}
+	return grid
 }
 
 type Grid struct {

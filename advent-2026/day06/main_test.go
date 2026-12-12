@@ -28,3 +28,23 @@ func TestSample(t *testing.T) {
 	middle := FindMiddle(edges)
 	fmt.Printf("middle: %v\n", middle)
 }
+
+func TestGrid(t *testing.T) {
+	input := `
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+`
+	links := ParseInput(input)
+	grid := Part2(links)
+	for y := 0; y < grid.dim; y++ {
+		for x := 0; x < grid.dim; x++ {
+			fmt.Printf("%v\t", grid.get(x, y))
+		}
+		fmt.Println()
+	}
+}
