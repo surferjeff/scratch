@@ -21,11 +21,11 @@ func main() {
 	known[1] = Coord{47, 30}
 	known[2] = Coord{29, 59}
 	known[3] = Coord{56, 35}
-	flipX := grid.flipX()
-	flipY := grid.flipY()
-	flipXY := flipX.flipY()
-	_ = grid.solves(known, 2026) || flipX.solves(known, 2026) || flipY.solves(
-		known, 2026) || flipXY.solves(known, 2026)
+	for _, orientation := range grid.orientations() {
+		if orientation.solves(known, 2026) {
+			break
+		}
+	}
 }
 
 func ParseInput(input string) map[int][]int {
@@ -181,6 +181,29 @@ func (g Grid) flipY() Grid {
 	return flipped
 }
 
+func (g Grid) rotate90() Grid {
+	rotated := makeGrid(g.dim)
+	for y := 0; y < g.dim; y++ {
+		for x := 0; x < g.dim; x++ {
+			rotated.set(g.dim-1-y, x, g.get(x, y))
+		}
+	}
+	return rotated
+}
+
+func (g Grid) orientations() []Grid {
+	var res []Grid
+	cur := g
+	for f := 0; f < 2; f++ {
+		for r := 0; r < 4; r++ {
+			res = append(res, cur)
+			cur = cur.rotate90()
+		}
+		cur = cur.flipX()
+	}
+	return res
+}
+
 func (g Grid) print() {
 	for y := 0; y < g.dim; y++ {
 		for x := 0; x < g.dim; x++ {
@@ -195,19 +218,36 @@ type Coord struct {
 }
 
 func (g Grid) solves(known map[int]Coord, needle int) bool {
-	for id, coord := range known {
-		if g.get(coord.x, coord.y) != id {
+	pos := make(map[int]Coord)
+	for y := 0; y < g.dim; y++ {
+		for x := 0; x < g.dim; x++ {
+			id := g.get(x, y)
+			if _, ok := known[id]; ok || id == needle {
+				pos[id] = Coord{x, y}
+			}
+		}
+	}
+
+	first := true
+	var dx, dy int
+	for id, target := range known {
+		p, ok := pos[id]
+		if !ok {
+			return false
+		}
+		if first {
+			dx = target.x - p.x
+			dy = target.y - p.y
+			first = false
+		} else if target.x-p.x != dx || target.y-p.y != dy {
 			return false
 		}
 	}
-	// The grid orientation is correct.  Find the needle
-	for i, n := range g.array {
-		if n == needle {
-			y := i / g.dim
-			x := i % g.dim
-			fmt.Printf("part2: %v, %v\n", x, y)
-			return true
-		}
+
+	if needlePos, ok := pos[needle]; ok {
+		fmt.Printf("part2: %v,%v\n", needlePos.x+dx, needlePos.y+dy)
+		return true
 	}
+
 	return false
 }
