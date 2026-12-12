@@ -44,11 +44,11 @@ type Middle struct {
 	depth int
 }
 
-func FindMiddle(edges map[int][]int) Middle {
+func FindMiddle(links map[int][]int) Middle {
 	genCount := 0
 	gen1 := make(map[int]bool)
 	visited := make(map[int]bool)
-	for node, val := range edges {
+	for node, val := range links {
 		switch len(val) {
 		case 3: // An edge node
 			gen1[node] = true
@@ -61,7 +61,7 @@ func FindMiddle(edges map[int][]int) Middle {
 	for {
 		genCount += 1
 		for node := range gen1 {
-			for _, node2 := range edges[node] {
+			for _, node2 := range links[node] {
 				if visited[node2] {
 					continue
 				}
@@ -79,11 +79,90 @@ func FindMiddle(edges map[int][]int) Middle {
 	}
 }
 
-type KnownCoord struct {
-	x, y int
-	id   int
+func Part2(links map[int][]int) {
+	// Find a corner, call it the origin.
+	var origin int
+	for node, val := range links {
+		if 2 == len(val) {
+			origin = node
+			break
+		}
+	}
+	// Construct the top row.
+	visited := make(map[int]bool)
+	visited[origin] = true
+	next := links[origin][0]
+	row := []int{origin, next}
+	for done := false; !done; {
+		for _, neighbor := range links[next] {
+			if visited[neighbor] {
+				continue
+			}
+			linkCount := len(links[neighbor])
+			if 3 == linkCount {
+				row = append(row, neighbor)
+				visited[neighbor] = true
+				next = neighbor
+				break
+			} else if 2 == linkCount {
+				row = append(row, neighbor)
+				visited[neighbor] = true
+				done = true
+				break
+			}
+		}
+	}
+	dim := len(row)
+	grid := makeGrid(dim)
+	for y := 0; y < dim; y++ {
+		nextRow := make([]int, dim)
+		for x, node := range row {
+			grid.set(x, y, node)
+			for _, neighbor := range links[node] {
+				if visited[neighbor] {
+					continue
+				}
+				nextRow[x] = neighbor
+				break
+			}
+		}
+		row = nextRow
+	}
+}
+
+type Grid struct {
+	array []int
+	dim   int
+}
+
+func makeGrid(dim int) Grid {
+	return Grid{make([]int, dim*dim), dim}
+}
+
+func (g Grid) get(x, y int) int {
+	return g.array[y*g.dim+x]
+}
+
+func (g Grid) set(x, y, val int) {
+	g.array[y*g.dim+x] = val
 }
 
 type Coord struct {
 	x, y int
+}
+
+type Pair struct {
+	a, b int
+}
+
+func intersectLen(a []int, b []int) int {
+	n := 0
+	for _, x := range a {
+		for _, y := range b {
+			if x == y {
+				n += 1
+			}
+		}
+	}
+	return n
 }
