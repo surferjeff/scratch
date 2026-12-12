@@ -92,6 +92,7 @@ func Part2(links map[int][]int) Grid {
 	visited := make(map[int]bool)
 	visited[origin] = true
 	next := links[origin][0]
+	visited[next] = true
 	row := []int{origin, next}
 	for done := false; !done; {
 		for _, neighbor := range links[next] {
@@ -122,6 +123,9 @@ func Part2(links map[int][]int) Grid {
 				if visited[neighbor] {
 					continue
 				}
+				// In middle nodes, there are 2 unvisited neighbors.  This may
+				// choose the wrong one.
+				visited[neighbor] = true
 				nextRow[x] = neighbor
 				break
 			}
