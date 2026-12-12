@@ -40,7 +40,7 @@ func TestGrid(t *testing.T) {
 8-3
 `
 	links := ParseInput(input)
-	grid := Part2(links)
+	grid := BuildGrid(links)
 	grid.print()
 	fmt.Println()
 

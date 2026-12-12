@@ -15,6 +15,17 @@ func main() {
 	edges := ParseInput(string(input))
 	middle := FindMiddle(edges)
 	fmt.Printf("part1: %v\n", middle)
+
+	grid := BuildGrid(edges)
+	known := make(map[int]Coord)
+	known[1] = Coord{47, 30}
+	known[2] = Coord{29, 59}
+	known[3] = Coord{56, 35}
+	flipX := grid.flipX()
+	flipY := grid.flipY()
+	flipXY := flipX.flipY()
+	_ = grid.solves(known, 2026) || flipX.solves(known, 2026) || flipY.solves(
+		known, 2026) || flipXY.solves(known, 2026)
 }
 
 func ParseInput(input string) map[int][]int {
@@ -79,7 +90,7 @@ func FindMiddle(links map[int][]int) Middle {
 	}
 }
 
-func Part2(links map[int][]int) Grid {
+func BuildGrid(links map[int][]int) Grid {
 	// Find a corner, call it the origin.
 	var origin int
 	for node, val := range links {
@@ -183,18 +194,20 @@ type Coord struct {
 	x, y int
 }
 
-type Pair struct {
-	a, b int
-}
-
-func intersectLen(a []int, b []int) int {
-	n := 0
-	for _, x := range a {
-		for _, y := range b {
-			if x == y {
-				n += 1
-			}
+func (g Grid) solves(known map[int]Coord, needle int) bool {
+	for id, coord := range known {
+		if g.get(coord.x, coord.y) != id {
+			return false
 		}
 	}
-	return n
+	// The grid orientation is correct.  Find the needle
+	for i, n := range g.array {
+		if n == needle {
+			y := i / g.dim
+			x := i % g.dim
+			fmt.Printf("part2: %v, %v\n", x, y)
+			return true
+		}
+	}
+	return false
 }
