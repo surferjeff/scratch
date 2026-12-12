@@ -171,16 +171,6 @@ func (g Grid) flipX() Grid {
 	return flipped
 }
 
-func (g Grid) flipY() Grid {
-	flipped := makeGrid(g.dim)
-	for y := 0; y < g.dim; y++ {
-		for x := 0; x < g.dim; x++ {
-			flipped.set(x, y, g.get(x, g.dim-y-1))
-		}
-	}
-	return flipped
-}
-
 func (g Grid) rotate90() Grid {
 	rotated := makeGrid(g.dim)
 	for y := 0; y < g.dim; y++ {
