@@ -123,8 +123,6 @@ func Part2(links map[int][]int) Grid {
 				if visited[neighbor] {
 					continue
 				}
-				// In middle nodes, there are 2 unvisited neighbors.  This may
-				// choose the wrong one.
 				visited[neighbor] = true
 				nextRow[x] = neighbor
 				break
