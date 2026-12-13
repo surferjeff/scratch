@@ -1,0 +1,60 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+type Coord struct {
+	X, Y int
+}
+
+func CoordFromString(s string) Coord {
+	var coord Coord
+	n := strings.Split(s, ",")
+	fmt.Sscan(n[0], &coord.X)
+	fmt.Sscan(n[1], &coord.Y)
+	return coord
+}
+
+func ParseMap(lines []string) map[string]Coord {
+	m := make(map[string]Coord)
+	for {
+		var remaining []string
+		for _, line := range lines {
+			words := strings.Split(line, " ")
+			if len(words) < 4 {
+				continue
+			}
+			if "at" == words[2] {
+				m[words[0]] = CoordFromString(words[3])
+			} else if "between" == words[2] {
+				a, founda := m[words[3]]
+				b, foundb := m[words[5]]
+				if founda && foundb {
+					m[words[0]] = Coord{
+						X: (a.X + b.X) >> 1,
+						Y: (a.Y + b.Y) >> 1,
+					}
+				} else {
+					remaining = append(remaining, line)
+				}
+			} else {
+				other, found := m[words[4]]
+				if found {
+					delta := CoordFromString(words[2])
+					m[words[0]] = Coord{
+						X: (other.X + delta.X),
+						Y: (other.Y + delta.Y),
+					}
+				} else {
+					remaining = append(remaining, line)
+				}
+			}
+		}
+		if len(lines) == len(remaining) {
+			return m
+		}
+		lines = remaining
+	}
+}
