@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"io/fs"
+	"os"
 	"strings"
 )
 
@@ -57,4 +59,14 @@ func ParseMap(lines []string) map[string]Coord {
 		}
 		lines = remaining
 	}
+}
+
+func main() {
+	input, err := fs.ReadFile(os.DirFS("."), "input.txt")
+	if err != nil {
+		panic(err)
+	}
+	lines := strings.Split(string(input), "\n")
+	m := ParseMap(lines)
+	fmt.Printf("part1: %v\n", m["SHOVEL"])
 }
