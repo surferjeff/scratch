@@ -61,6 +61,32 @@ func ParseMap(lines []string) map[string]Coord {
 	}
 }
 
+func FindX(m map[string]Coord) (Coord, int) {
+	var largestC Coord
+	largest := 0
+	mask := make(map[Coord]bool)
+	for _, coord := range m {
+		mask[coord] = true
+	}
+	for _, c := range m {
+		for step := 1; true; step++ {
+			nw := Coord{X: c.X - step, Y: c.Y - step}
+			ne := Coord{X: c.X + step, Y: c.Y - step}
+			sw := Coord{X: c.X - step, Y: c.Y + step}
+			se := Coord{X: c.X + step, Y: c.Y - step}
+			if mask[nw] && mask[ne] && mask[sw] && mask[se] {
+				if step > largest {
+					largestC = c
+					largest = step
+				}
+			} else {
+				break
+			}
+		}
+	}
+	return largestC, largest
+}
+
 func main() {
 	input, err := fs.ReadFile(os.DirFS("."), "input.txt")
 	if err != nil {
@@ -69,4 +95,6 @@ func main() {
 	lines := strings.Split(string(input), "\n")
 	m := ParseMap(lines)
 	fmt.Printf("part1: %v\n", m["SHOVEL"])
+	center, size := FindX(m)
+	fmt.Printf("part2: %v: %v", center, size)
 }
