@@ -45,7 +45,7 @@ func ParseMap(lines []string) map[string]Coord {
 						Y: a.Y + (between.Y - a.Y),
 					}
 				} else if foundBetween && foundb {
-					m[words[5]] = Coord{
+					m[words[3]] = Coord{
 						X: between.X - (b.Y - between.X),
 						Y: between.Y - (b.Y - between.Y),
 					}
