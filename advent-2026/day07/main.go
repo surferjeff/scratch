@@ -31,12 +31,23 @@ func ParseMap(lines []string) map[string]Coord {
 			if "at" == words[2] {
 				m[words[0]] = CoordFromString(words[3])
 			} else if "between" == words[2] {
+				between, foundBetween := m[words[0]]
 				a, founda := m[words[3]]
 				b, foundb := m[words[5]]
 				if founda && foundb {
 					m[words[0]] = Coord{
 						X: (a.X + b.X) >> 1,
 						Y: (a.Y + b.Y) >> 1,
+					}
+				} else if foundBetween && founda {
+					m[words[5]] = Coord{
+						X: a.X + (between.X - a.X),
+						Y: a.Y + (between.Y - a.Y),
+					}
+				} else if foundBetween && foundb {
+					m[words[5]] = Coord{
+						X: between.X - (b.Y - between.X),
+						Y: between.Y - (b.Y - between.Y),
 					}
 				} else {
 					remaining = append(remaining, line)
