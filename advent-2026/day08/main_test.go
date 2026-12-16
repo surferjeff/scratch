@@ -10,5 +10,6 @@ func TestSample(t *testing.T) {
 	expected := "dceacbed"
 	if pass != expected {
 		fmt.Printf("Expected %v, got %v\n", expected, pass)
+		t.Fail()
 	}
 }
