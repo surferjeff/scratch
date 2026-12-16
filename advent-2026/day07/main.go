@@ -66,6 +66,9 @@ func ParseMap(lines []string) map[string]Coord {
 			}
 		}
 		if len(lines) == len(remaining) {
+			for _, line := range lines {
+				fmt.Println(line)
+			}
 			return m
 		}
 		lines = remaining
