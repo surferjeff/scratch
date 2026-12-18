@@ -13,3 +13,12 @@ func TestSample(t *testing.T) {
 		t.Fail()
 	}
 }
+
+func TestSamplePart2(t *testing.T) {
+	pass := getPassword("abcde", 100000000000060, 8)
+	expected := "edebcaac"
+	if pass != expected {
+		fmt.Printf("Expected %v, got %v\n", expected, pass)
+		t.Fail()
+	}
+}
