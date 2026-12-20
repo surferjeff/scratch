@@ -62,16 +62,39 @@ func (g *Grid) set(x, y int, v byte) bool {
 	return true
 }
 
+func (g Grid) Clone() Grid {
+	grid := make([]byte, g.width*g.height)
+	copy(grid, g.grid)
+	g.grid = grid
+	return g
+}
+
+func connectsLeft(c string) bool {
+	return strings.Contains("7J-", c)
+}
+
 func blocksLeft(c string) bool {
 	return strings.Contains("FL|#", c)
+}
+
+func connectsRight(c string) bool {
+	return strings.Contains("FL-", c)
 }
 
 func blocksRight(c string) bool {
 	return strings.Contains("7J|#", c)
 }
 
+func connectsUp(c string) bool {
+	return strings.Contains("JL|", c)
+}
+
 func blocksUp(c string) bool {
 	return strings.Contains("F7-#", c)
+}
+
+func connectsDown(c string) bool {
+	return strings.Contains("F7|", c)
 }
 
 func blocksDown(c string) bool {
@@ -79,6 +102,80 @@ func blocksDown(c string) bool {
 }
 
 func fillCell(g *Grid, x, y int) bool {
+	clone := g.Clone()
+	f1 := fillCell1(g, x, y)
+	cell := g.get(x, y)
+	fillCell2(&clone, x, y)
+	cell2 := clone.get(x, y)
+	if cell != cell2 {
+		panic(fmt.Sprintf("Expected %c at %v, %v, found %c\n", cell, x, y, cell2))
+	}
+	return f1
+}
+
+func fillCell1(g *Grid, x, y int) bool {
+	c := g.get(x, y)
+	if c != '.' {
+		return false
+	}
+	left := string(g.get(x-1, y))
+	right := string(g.get(x+1, y))
+	up := string(g.get(x, y-1))
+	down := string(g.get(x, y+1))
+	// Check connecting
+	if connectsRight(left) {
+		if connectsDown(up) {
+			return g.set(x, y, 'J')
+		}
+		if connectsLeft(right) {
+			return g.set(x, y, '-')
+		}
+		if connectsUp(down) {
+			return g.set(x, y, '7')
+		}
+	}
+	if connectsDown(up) {
+		if connectsLeft(right) {
+			return g.set(x, y, 'L')
+		}
+		if connectsUp(down) {
+			return g.set(x, y, '|')
+		}
+	}
+	if connectsLeft(right) {
+		if connectsUp(down) {
+			return g.set(x, y, 'F')
+		}
+	}
+	// Check blocking
+	if blocksRight(left) {
+		if blocksDown(up) {
+			return g.set(x, y, 'F')
+		}
+		if blocksLeft(right) {
+			return g.set(x, y, '|')
+		}
+		if blocksUp(down) {
+			return g.set(x, y, 'L')
+		}
+	}
+	if blocksDown(up) {
+		if blocksLeft(right) {
+			return g.set(x, y, '7')
+		}
+		if blocksUp(down) {
+			return g.set(x, y, '-')
+		}
+	}
+	if blocksLeft(right) {
+		if blocksUp(down) {
+			return g.set(x, y, 'J')
+		}
+	}
+	return false
+}
+
+func fillCell2(g *Grid, x, y int) bool {
 	traces := possibleTraces(*g, x, y)
 	switch traces {
 	case traceJ:
