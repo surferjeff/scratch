@@ -40,12 +40,45 @@ func (g Grid) get(x, y int) byte {
 	}
 }
 
-func (g *Grid) set(x, y int, v byte) {
+func (g *Grid) set(x, y int, v byte) bool {
 	if x < 0 || y < 0 || x >= g.width || y >= g.height {
 		panic("index out of bounds")
 	} else {
 		g.grid[g.width*y+x] = v
 	}
+	return true
+}
+
+func connectsLeft(c string) bool {
+	return strings.Contains("7J-", c)
+}
+
+func blocksLeft(c string) bool {
+	return strings.Contains("FL|#", c)
+}
+
+func connectsRight(c string) bool {
+	return strings.Contains("FL-", c)
+}
+
+func blocksRight(c string) bool {
+	return strings.Contains("7J|#", c)
+}
+
+func connectsUp(c string) bool {
+	return strings.Contains("JL|", c)
+}
+
+func blocksUp(c string) bool {
+	return strings.Contains("F7-#", c)
+}
+
+func connectsDown(c string) bool {
+	return strings.Contains("F7|", c)
+}
+
+func blocksDown(c string) bool {
+	return strings.Contains("JL-#", c)
 }
 
 func fillCell(g *Grid, x, y int) bool {
@@ -55,31 +88,57 @@ func fillCell(g *Grid, x, y int) bool {
 	}
 	left := string(g.get(x-1, y))
 	right := string(g.get(x+1, y))
-	if strings.Contains("FL-", left) && strings.Contains("7J-", right) {
-		g.set(x, y, '-')
-		return true
-	}
 	up := string(g.get(x, y-1))
 	down := string(g.get(x, y+1))
-	if strings.Contains("F7|", up) && strings.Contains("LJ|", down) {
-		g.set(x, y, '|')
-		return true
+	// Check connecting
+	if connectsRight(left) {
+		if connectsDown(up) {
+			return g.set(x, y, 'J')
+		}
+		if connectsLeft(right) {
+			return g.set(x, y, '-')
+		}
+		if connectsUp(down) {
+			return g.set(x, y, '7')
+		}
 	}
-	if up == "#" && left == "#" {
-		g.set(x, y, 'F')
-		return true
+	if connectsDown(up) {
+		if connectsLeft(right) {
+			return g.set(x, y, 'L')
+		}
+		if connectsUp(down) {
+			return g.set(x, y, '|')
+		}
 	}
-	if up == "#" && right == "#" {
-		g.set(x, y, '7')
-		return true
+	if connectsLeft(right) {
+		if connectsUp(down) {
+			return g.set(x, y, 'F')
+		}
 	}
-	if down == "#" && left == "#" {
-		g.set(x, y, 'L')
-		return true
+	// Check blocking
+	if blocksRight(left) {
+		if blocksDown(up) {
+			return g.set(x, y, 'F')
+		}
+		if blocksLeft(right) {
+			return g.set(x, y, '|')
+		}
+		if blocksUp(down) {
+			return g.set(x, y, 'L')
+		}
 	}
-	if down == "#" && right == "#" {
-		g.set(x, y, 'J')
-		return true
+	if blocksDown(up) {
+		if blocksLeft(right) {
+			return g.set(x, y, '7')
+		}
+		if blocksUp(down) {
+			return g.set(x, y, '-')
+		}
+	}
+	if blocksLeft(right) {
+		if blocksUp(down) {
+			return g.set(x, y, 'J')
+		}
 	}
 	return false
 }
