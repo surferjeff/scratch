@@ -1,4 +1,4 @@
-package day09
+package main
 
 import (
 	"fmt"

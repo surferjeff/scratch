@@ -1,10 +1,23 @@
-package day09
+package main
 
 import (
 	"fmt"
+	"io/fs"
+	"os"
 	"slices"
 	"strings"
 )
+
+func main() {
+	bytes, err := fs.ReadFile(os.DirFS("."), "input.txt")
+	if nil != err {
+		panic(err)
+	}
+	text := string(bytes)
+	grid := GridFromText(text)
+	fillGrid(&grid)
+	fmt.Printf("Print time: %v micoseconds\n\n", calculatePrintTime(grid))
+}
 
 type Grid struct {
 	width, height int
@@ -141,6 +154,30 @@ func fillCell(g *Grid, x, y int) bool {
 		}
 	}
 	return false
+}
+
+const (
+	traceJ     = 1
+	traceL     = 2
+	traceF     = 4
+	trace7     = 8
+	traceHoriz = 16
+	traceVert  = 32
+)
+
+func possibleTraces(g Grid, x, y int) int {
+	c := g.get(x, y)
+	if c != '.' {
+		return nil
+	}
+	left := string(g.get(x-1, y))
+	right := string(g.get(x+1, y))
+	up := string(g.get(x, y-1))
+	down := string(g.get(x, y+1))
+	allTraces := traceJ | traceL | traceF | trace7 | traceHoriz | traceVert
+	if blocksRight(left) {
+	}
+	return 0 /// TODO
 }
 
 func fillGrid(g *Grid) {
