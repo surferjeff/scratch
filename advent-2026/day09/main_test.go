@@ -1,6 +1,9 @@
 package day09
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestSimple(t *testing.T) {
 	text := `
@@ -11,6 +14,7 @@ func TestSimple(t *testing.T) {
 	grid := GridFromText(text)
 	fillGrid(&grid)
 	printGrid(grid)
+	fmt.Printf("Print time: %v micoseconds\n\n", calculatePrintTime(grid))
 }
 
 func Test2(t *testing.T) {
@@ -29,4 +33,5 @@ L...#...-.
 	grid := GridFromText(text)
 	fillGrid(&grid)
 	printGrid(grid)
+	fmt.Printf("Print time: %v micoseconds\n\n", calculatePrintTime(grid))
 }

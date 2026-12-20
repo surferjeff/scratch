@@ -167,6 +167,36 @@ func printGrid(g Grid) {
 	}
 }
 
+func calculatePrintTime(g Grid) int {
+	total := 0
+	for y := range g.height {
+		xfactor := 0
+		for x := range g.width {
+			total += (y + xfactor + 1) * printTime(g.get(x, y))
+			xfactor += 1000
+		}
+	}
+	return total
+}
+
+func printTime(c byte) int {
+	switch c {
+	case '|':
+		return 2
+	case '-':
+		return 3
+	case 'F':
+		return 5
+	case '7':
+		return 7
+	case 'L':
+		return 11
+	case 'J':
+		return 13
+	}
+	return 0
+}
+
 type Coord struct {
 	X, Y int
 }
