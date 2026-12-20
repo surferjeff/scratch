@@ -62,32 +62,16 @@ func (g *Grid) set(x, y int, v byte) bool {
 	return true
 }
 
-func connectsLeft(c string) bool {
-	return strings.Contains("7J-", c)
-}
-
 func blocksLeft(c string) bool {
 	return strings.Contains("FL|#", c)
-}
-
-func connectsRight(c string) bool {
-	return strings.Contains("FL-", c)
 }
 
 func blocksRight(c string) bool {
 	return strings.Contains("7J|#", c)
 }
 
-func connectsUp(c string) bool {
-	return strings.Contains("JL|", c)
-}
-
 func blocksUp(c string) bool {
 	return strings.Contains("F7-#", c)
-}
-
-func connectsDown(c string) bool {
-	return strings.Contains("F7|", c)
 }
 
 func blocksDown(c string) bool {
@@ -95,63 +79,26 @@ func blocksDown(c string) bool {
 }
 
 func fillCell(g *Grid, x, y int) bool {
-	c := g.get(x, y)
-	if c != '.' {
-		return false
-	}
-	left := string(g.get(x-1, y))
-	right := string(g.get(x+1, y))
-	up := string(g.get(x, y-1))
-	down := string(g.get(x, y+1))
-	// Check connecting
-	if connectsRight(left) {
-		if connectsDown(up) {
-			return g.set(x, y, 'J')
-		}
-		if connectsLeft(right) {
-			return g.set(x, y, '-')
-		}
-		if connectsUp(down) {
-			return g.set(x, y, '7')
-		}
-	}
-	if connectsDown(up) {
-		if connectsLeft(right) {
-			return g.set(x, y, 'L')
-		}
-		if connectsUp(down) {
-			return g.set(x, y, '|')
-		}
-	}
-	if connectsLeft(right) {
-		if connectsUp(down) {
-			return g.set(x, y, 'F')
-		}
-	}
-	// Check blocking
-	if blocksRight(left) {
-		if blocksDown(up) {
-			return g.set(x, y, 'F')
-		}
-		if blocksLeft(right) {
-			return g.set(x, y, '|')
-		}
-		if blocksUp(down) {
-			return g.set(x, y, 'L')
-		}
-	}
-	if blocksDown(up) {
-		if blocksLeft(right) {
-			return g.set(x, y, '7')
-		}
-		if blocksUp(down) {
-			return g.set(x, y, '-')
-		}
-	}
-	if blocksLeft(right) {
-		if blocksUp(down) {
-			return g.set(x, y, 'J')
-		}
+	traces := possibleTraces(*g, x, y)
+	switch traces {
+	case traceJ:
+		g.set(x, y, 'J')
+		return true
+	case traceL:
+		g.set(x, y, 'L')
+		return true
+	case trace7:
+		g.set(x, y, '7')
+		return true
+	case traceF:
+		g.set(x, y, 'F')
+		return true
+	case traceHoriz:
+		g.set(x, y, '-')
+		return true
+	case traceVert:
+		g.set(x, y, '|')
+		return true
 	}
 	return false
 }
@@ -168,16 +115,26 @@ const (
 func possibleTraces(g Grid, x, y int) int {
 	c := g.get(x, y)
 	if c != '.' {
-		return nil
+		return 0
 	}
 	left := string(g.get(x-1, y))
 	right := string(g.get(x+1, y))
 	up := string(g.get(x, y-1))
 	down := string(g.get(x, y+1))
-	allTraces := traceJ | traceL | traceF | trace7 | traceHoriz | traceVert
+	traces := traceJ | traceL | traceF | trace7 | traceHoriz | traceVert
 	if blocksRight(left) {
+		traces &= ^(traceJ | trace7 | traceHoriz)
 	}
-	return 0 /// TODO
+	if blocksDown(up) {
+		traces &= ^(traceL | traceJ | traceVert)
+	}
+	if blocksLeft(right) {
+		traces &= ^(traceF | traceL | traceHoriz)
+	}
+	if blocksUp(down) {
+		traces &= ^(traceF | trace7 | traceVert)
+	}
+	return traces
 }
 
 func fillGrid(g *Grid) {
