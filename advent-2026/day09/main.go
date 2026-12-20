@@ -232,7 +232,7 @@ func possibleTraces(g Grid, x, y int) int {
 	if connectsUp(down) || down == "." {
 		traces |= traceVert | traceF | trace7
 	}
-	if blocksRight(left) || left == "." {
+	if blocksRight(left) {
 		traces &= ^(traceJ | trace7 | traceHoriz)
 	}
 	if blocksDown(up) {
