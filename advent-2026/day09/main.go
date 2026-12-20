@@ -219,8 +219,20 @@ func possibleTraces(g Grid, x, y int) int {
 	right := string(g.get(x+1, y))
 	up := string(g.get(x, y-1))
 	down := string(g.get(x, y+1))
-	traces := traceJ | traceL | traceF | trace7 | traceHoriz | traceVert
-	if blocksRight(left) {
+	traces := 0
+	if connectsRight(left) || left == "." {
+		traces |= traceHoriz | traceJ | trace7
+	}
+	if connectsDown(up) || up == "." {
+		traces |= traceVert | traceJ | traceL
+	}
+	if connectsLeft(right) || right == "." {
+		traces |= traceHoriz | traceF | traceL
+	}
+	if connectsUp(down) || down == "." {
+		traces |= traceVert | traceF | trace7
+	}
+	if blocksRight(left) || left == "." {
 		traces &= ^(traceJ | trace7 | traceHoriz)
 	}
 	if blocksDown(up) {
