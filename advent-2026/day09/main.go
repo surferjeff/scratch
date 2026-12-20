@@ -102,81 +102,6 @@ func blocksDown(c string) bool {
 }
 
 func fillCell(g *Grid, x, y int) bool {
-	clone := g.Clone()
-	f1 := fillCell1(g, x, y)
-	cell := g.get(x, y)
-	fillCell2(&clone, x, y)
-	cell2 := clone.get(x, y)
-	if cell != cell2 {
-		printGrid(*g)
-		panic(fmt.Sprintf("Expected %c at %v, %v, found %c\n", cell, x, y, cell2))
-	}
-	return f1
-}
-
-func fillCell1(g *Grid, x, y int) bool {
-	c := g.get(x, y)
-	if c != '.' {
-		return false
-	}
-	left := string(g.get(x-1, y))
-	right := string(g.get(x+1, y))
-	up := string(g.get(x, y-1))
-	down := string(g.get(x, y+1))
-	// Check connecting
-	if connectsRight(left) {
-		if connectsDown(up) {
-			return g.set(x, y, 'J')
-		}
-		if connectsLeft(right) {
-			return g.set(x, y, '-')
-		}
-		if connectsUp(down) {
-			return g.set(x, y, '7')
-		}
-	}
-	if connectsDown(up) {
-		if connectsLeft(right) {
-			return g.set(x, y, 'L')
-		}
-		if connectsUp(down) {
-			return g.set(x, y, '|')
-		}
-	}
-	if connectsLeft(right) {
-		if connectsUp(down) {
-			return g.set(x, y, 'F')
-		}
-	}
-	// Check blocking
-	if blocksRight(left) {
-		if blocksDown(up) {
-			return g.set(x, y, 'F')
-		}
-		if blocksLeft(right) {
-			return g.set(x, y, '|')
-		}
-		if blocksUp(down) {
-			return g.set(x, y, 'L')
-		}
-	}
-	if blocksDown(up) {
-		if blocksLeft(right) {
-			return g.set(x, y, '7')
-		}
-		if blocksUp(down) {
-			return g.set(x, y, '-')
-		}
-	}
-	if blocksLeft(right) {
-		if blocksUp(down) {
-			return g.set(x, y, 'J')
-		}
-	}
-	return false
-}
-
-func fillCell2(g *Grid, x, y int) bool {
 	traces := possibleTraces(*g, x, y)
 	switch traces {
 	case traceJ:
@@ -219,19 +144,33 @@ func possibleTraces(g Grid, x, y int) int {
 	right := string(g.get(x+1, y))
 	up := string(g.get(x, y-1))
 	down := string(g.get(x, y+1))
-	traces := 0
-	if connectsRight(left) || left == "." {
-		traces |= traceHoriz | traceJ | trace7
+	// Look for connections
+	if connectsRight(left) {
+		if connectsDown(up) {
+			return traceJ
+		}
+		if connectsLeft(right) {
+			return traceHoriz
+		}
+		if connectsUp(down) {
+			return trace7
+		}
 	}
-	if connectsDown(up) || up == "." {
-		traces |= traceVert | traceJ | traceL
+	if connectsDown(up) {
+		if connectsLeft(right) {
+			return traceL
+		}
+		if connectsUp(down) {
+			return traceVert
+		}
 	}
-	if connectsLeft(right) || right == "." {
-		traces |= traceHoriz | traceF | traceL
+	if connectsLeft(right) {
+		if connectsUp(down) {
+			return traceF
+		}
 	}
-	if connectsUp(down) || down == "." {
-		traces |= traceVert | traceF | trace7
-	}
+	traces := 63
+	// Eliminate blocked possibilities
 	if blocksRight(left) {
 		traces &= ^(traceJ | trace7 | traceHoriz)
 	}
