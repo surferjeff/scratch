@@ -108,6 +108,7 @@ func fillCell(g *Grid, x, y int) bool {
 	fillCell2(&clone, x, y)
 	cell2 := clone.get(x, y)
 	if cell != cell2 {
+		printGrid(*g)
 		panic(fmt.Sprintf("Expected %c at %v, %v, found %c\n", cell, x, y, cell2))
 	}
 	return f1
