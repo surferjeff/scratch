@@ -31,13 +31,10 @@ func TestSimple(t *testing.T) {
 
 func TestAnother(t *testing.T) {
 	text := `
-....
-....
-....
-`
+F.
+.J
+	`
 	grid := GridFromText(text)
-	fillGrid(&grid)
-	printGrid(grid)
 
 	if !CompleteCircuit(grid) {
 		panic("Failed to complete circuit.")
