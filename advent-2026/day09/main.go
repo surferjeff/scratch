@@ -192,13 +192,18 @@ func SolvePart2(g *Grid) bool {
 }
 
 func solve(g *Grid, totalTraces int) bool {
+	// bestX, bestY: coordinates of the empty cell with the fewest valid options (MRV heuristic).
+	// minChoices: fewest number of choices found so far (initialized to 7 since there are at most 6 shapes).
 	bestX, bestY, minChoices := -1, -1, 7
+	// bestShapes: candidate shapes that can be placed at (bestX, bestY).
 	var bestShapes [6]byte
 	for y := range g.height {
 		for x := range g.width {
 			if g.get(x, y) != 0xFF {
 				continue
 			}
+			// shapes: valid candidate shapes for the current cell (x, y).
+			// nShapes: count of valid candidate shapes found for (x, y).
 			var shapes [6]byte
 			nShapes := 0
 			for _, s := range allShapes {
