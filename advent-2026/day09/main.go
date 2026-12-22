@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io/fs"
+	"math/bits"
 	"os"
 	"slices"
 	"strings"
@@ -15,7 +16,7 @@ func main() {
 	}
 	text := string(bytes)
 	grid := GridFromText(text)
-	fillGrid(&grid)
+	FillGrid(&grid)
 	fmt.Printf("Print time: %v micoseconds\n\n", calculatePrintTime(grid))
 }
 
@@ -30,6 +31,30 @@ func GridFromText(text string) Grid {
 	return GridFromLines(lines)
 }
 
+type Maps struct {
+	charToTrace []byte
+	traceToChar []byte
+}
+
+func makeMaps() Maps {
+	cmap := make([]byte, 256)
+	cmap['7'] = DirDown | DirLeft
+	cmap['F'] = DirDown | DirRight
+	cmap['L'] = DirUp | DirRight
+	cmap['J'] = DirUp | DirLeft
+	cmap['-'] = DirRight | DirLeft
+	cmap['|'] = DirUp | DirDown
+	cmap['.'] = 0xFF
+	cmap['#'] = 0
+
+	tmap := make([]byte, 256)
+	for c, dirs := range cmap {
+		tmap[dirs] = byte(c)
+	}
+	tmap[0] = '#'
+	return Maps{cmap, tmap}
+}
+
 func GridFromLines(lines []string) Grid {
 	height := len(lines)
 	width := len(lines[0])
@@ -38,16 +63,21 @@ func GridFromLines(lines []string) Grid {
 		height: height,
 		grid:   make([]byte, width*height),
 	}
-	for i, line := range lines {
+	maps := makeMaps()
+	j := 0
+	for _, line := range lines {
 		line = strings.TrimSpace(line)
-		copy(g.grid[i*width:], line)
+		for _, c := range line {
+			g.grid[j] = maps.charToTrace[c]
+			j += 1
+		}
 	}
 	return g
 }
 
 func (g Grid) get(x, y int) byte {
 	if x < 0 || y < 0 || x >= g.width || y >= g.height {
-		return '#'
+		return 0
 	} else {
 		return g.grid[g.width*y+x]
 	}
@@ -69,123 +99,23 @@ func (g Grid) Clone() Grid {
 	return g
 }
 
-func connectsLeft(c string) bool {
-	return strings.Contains("7J-", c)
-}
-
-func blocksLeft(c string) bool {
-	return strings.Contains("FL|#", c)
-}
-
-func connectsRight(c string) bool {
-	return strings.Contains("FL-", c)
-}
-
-func blocksRight(c string) bool {
-	return strings.Contains("7J|#", c)
-}
-
-func connectsUp(c string) bool {
-	return strings.Contains("JL|", c)
-}
-
-func blocksUp(c string) bool {
-	return strings.Contains("F7-#", c)
-}
-
-func connectsDown(c string) bool {
-	return strings.Contains("F7|", c)
-}
-
-func blocksDown(c string) bool {
-	return strings.Contains("JL-#", c)
-}
-
-func fillCell(g *Grid, x, y int, traces int) bool {
-	switch traces {
-	case traceJ:
-		g.set(x, y, 'J')
-		return true
-	case traceL:
-		g.set(x, y, 'L')
-		return true
-	case trace7:
-		g.set(x, y, '7')
-		return true
-	case traceF:
-		g.set(x, y, 'F')
-		return true
-	case traceHoriz:
-		g.set(x, y, '-')
-		return true
-	case traceVert:
-		g.set(x, y, '|')
-		return true
-	}
-	return false
-}
-
 const (
-	traceJ     = 1
-	traceL     = 2
-	traceF     = 4
-	trace7     = 8
-	traceHoriz = 16
-	traceVert  = 32
+	DirUp    = 1 << 0 // 1
+	DirRight = 1 << 1 // 2
+	DirDown  = 1 << 2 // 4
+	DirLeft  = 1 << 3 // 8
 )
 
-func possibleTraces(g Grid, x, y int) int {
-	c := g.get(x, y)
-	if c != '.' {
-		return 0
-	}
-	left := string(g.get(x-1, y))
-	right := string(g.get(x+1, y))
-	up := string(g.get(x, y-1))
-	down := string(g.get(x, y+1))
-	// Look for connections
-	if connectsRight(left) {
-		if connectsDown(up) {
-			return traceJ
-		}
-		if connectsLeft(right) {
-			return traceHoriz
-		}
-		if connectsUp(down) {
-			return trace7
-		}
-	}
-	if connectsDown(up) {
-		if connectsLeft(right) {
-			return traceL
-		}
-		if connectsUp(down) {
-			return traceVert
-		}
-	}
-	if connectsLeft(right) {
-		if connectsUp(down) {
-			return traceF
-		}
-	}
-	traces := 63
-	// Eliminate blocked possibilities
-	if blocksRight(left) {
-		traces &= ^(traceJ | trace7 | traceHoriz)
-	}
-	if blocksDown(up) {
-		traces &= ^(traceL | traceJ | traceVert)
-	}
-	if blocksLeft(right) {
-		traces &= ^(traceF | traceL | traceHoriz)
-	}
-	if blocksUp(down) {
-		traces &= ^(traceF | trace7 | traceVert)
-	}
-	return traces
-}
+const (
+	traceJ     = DirUp | DirLeft
+	traceL     = DirUp | DirRight
+	traceF     = DirDown | DirRight
+	trace7     = DirDown | DirLeft
+	traceHoriz = DirLeft | DirRight
+	traceVert  = DirUp | DirDown
+)
 
-func fillGrid(g *Grid) {
+func FillGrid(g *Grid) {
 	var q Queue
 	for x := range g.width {
 		for y := range g.height {
@@ -203,42 +133,67 @@ func fillGrid(g *Grid) {
 	}
 }
 
+func fillCell(g *Grid, x, y int, traces uint) bool {
+	if 2 == bits.OnesCount(traces) {
+		g.set(x, y, byte(traces))
+		return true
+	} else {
+		return false
+	}
+}
+
+func possibleTraces(g Grid, x, y int) uint {
+	var traces uint
+	if g.get(x-1, y)&DirRight != 0 {
+		traces |= DirLeft
+	}
+	if g.get(x+1, y)&DirLeft != 0 {
+		traces |= DirRight
+	}
+	if g.get(x, y-1)&DirDown != 0 {
+		traces |= DirUp
+	}
+	if g.get(x, y+1)&DirUp != 0 {
+		traces |= DirDown
+	}
+	return traces
+}
+
 func printGrid(g Grid) {
+	maps := makeMaps()
+	line := make([]byte, g.width)
 	for y := range g.height {
 		start := y * g.width
 		end := start + g.width
-		fmt.Println(string(g.grid[start:end]))
+		for i, trace := range g.grid[start:end] {
+			line[i] = maps.traceToChar[trace]
+		}
+		fmt.Println(string(line))
 	}
 }
 
 func calculatePrintTime(g Grid) int {
 	total := 0
+	printTimes := makePrintTimes()
 	for y := range g.height {
 		xfactor := 0
 		for x := range g.width {
-			total += (y + xfactor + 1) * printTime(g.get(x, y))
+			total += (y + xfactor + 1) * printTimes[g.get(x, y)]
 			xfactor += 1000
 		}
 	}
 	return total
 }
 
-func printTime(c byte) int {
-	switch c {
-	case '|':
-		return 2
-	case '-':
-		return 3
-	case 'F':
-		return 5
-	case '7':
-		return 7
-	case 'L':
-		return 11
-	case 'J':
-		return 13
-	}
-	return 0
+func makePrintTimes() []int {
+	times := make([]int, 256)
+	times[traceVert] = 2
+	times[traceHoriz] = 3
+	times[traceF] = 5
+	times[trace7] = 7
+	times[traceL] = 11
+	times[traceJ] = 13
+	return times
 }
 
 type Coord struct {
@@ -277,127 +232,4 @@ func (q *Queue) PushNeighbors(x, y int) {
 	q.PushBack(x-1, y)
 	q.PushBack(x, y+1)
 	q.PushBack(x, y-1)
-}
-
-// Returns 2 if grid contains more than 1 circuit.
-func CountCircuits(g Grid) int {
-	// Find a starting place
-	var start Coord
-	var hashCount int
-	for x := range g.width {
-		for y := range g.width {
-			c := g.get(x, y)
-			switch c {
-			case '#':
-				hashCount += 1
-			case '.':
-				// nothing to do
-			default:
-				start = Coord{x, y}
-			}
-		}
-	}
-	visited := make(map[Coord]bool)
-	visited[start] = true
-	pos := start
-	length := 1
-	for ; length == 1 || pos != start; length++ {
-		c := string(g.get(pos.X, pos.Y))
-		leftCoord := Coord{X: pos.X - 1, Y: pos.Y}
-		if connectsLeft(c) && !visited[leftCoord] {
-			visited[leftCoord] = true
-			pos = leftCoord
-			continue
-		}
-		rightCoord := Coord{X: pos.X + 1, Y: pos.Y}
-		if connectsRight(c) && !visited[rightCoord] {
-			visited[rightCoord] = true
-			pos = rightCoord
-			continue
-		}
-		upCoord := Coord{X: pos.X, Y: pos.Y - 1}
-		if connectsUp(c) && !visited[upCoord] {
-			visited[upCoord] = true
-			pos = upCoord
-			continue
-		}
-		downCoord := Coord{X: pos.X, Y: pos.Y + 1}
-		if connectsDown(c) && !visited[downCoord] {
-			visited[downCoord] = true
-			pos = downCoord
-			continue
-		}
-		if length+hashCount == g.width*g.height {
-			return 1
-		} else {
-			return 0
-		}
-	}
-	return 0
-}
-
-func CompleteCircuit(g Grid) bool {
-	dotCount := 0
-	for _, c := range g.grid {
-		if c == '.' {
-			dotCount += 1
-		}
-	}
-	return completeCircuit(g, dotCount, 0, 0)
-}
-
-func completeCircuit(g Grid, dotCount int, x, y int) bool {
-	if dotCount == 0 {
-		return 1 == CountCircuits(g)
-	}
-	if '.' != g.get(x, y) {
-		i := slices.Index(g.grid, '.')
-		x = i % g.width
-		y = i / g.width
-	}
-	traces := possibleTraces(g, x, y)
-	if 0 == traces {
-		return false
-	}
-	// fmt.Printf("\nx: %d\ty: %d\tdotCount: %d\n", x, y, dotCount)
-	// printGrid(g)
-	// fmt.Println()
-	if traces&trace7 != 0 {
-		g.set(x, y, '7')
-		if completeCircuit(g, dotCount-1, x-1, y) || completeCircuit(g, dotCount-1, x, y+1) {
-			return true
-		}
-	}
-	if traces&traceF != 0 {
-		g.set(x, y, 'F')
-		if completeCircuit(g, dotCount-1, x+1, y) || completeCircuit(g, dotCount-1, x, y+1) {
-			return true
-		}
-	}
-	if traces&traceL != 0 {
-		g.set(x, y, 'L')
-		if completeCircuit(g, dotCount-1, x+1, y) || completeCircuit(g, dotCount-1, x, y-1) {
-			return true
-		}
-	}
-	if traces&traceJ != 0 {
-		g.set(x, y, 'J')
-		if completeCircuit(g, dotCount-1, x-1, y) || completeCircuit(g, dotCount-1, x, y-1) {
-			return true
-		}
-	}
-	if traces&traceHoriz != 0 {
-		g.set(x, y, '-')
-		if completeCircuit(g, dotCount-1, x-1, y) || completeCircuit(g, dotCount-1, x+1, y) {
-			return true
-		}
-	}
-	if traces&traceVert != 0 {
-		g.set(x, y, '|')
-		if completeCircuit(g, dotCount-1, x, y-1) || completeCircuit(g, dotCount-1, x, y+1) {
-			return true
-		}
-	}
-	g.set(x, y, '.')
-	return false
 }
