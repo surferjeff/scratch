@@ -349,7 +349,6 @@ func CompleteCircuit(g Grid) bool {
 }
 
 func completeCircuit(g Grid, start Coord, dotCount int, x, y int) bool {
-	fmt.Printf("%d ", dotCount)
 	if dotCount == 0 {
 		return x == start.X && y == start.Y
 	}
@@ -357,6 +356,9 @@ func completeCircuit(g Grid, start Coord, dotCount int, x, y int) bool {
 	if 0 == traces {
 		return false
 	}
+	fmt.Printf("\nx: %d\ty: %d\tdotCount: %d\n", x, y, dotCount)
+	printGrid(g)
+	fmt.Println()
 	if traces&trace7 != 0 {
 		g.set(x, y, '7')
 		if completeCircuit(g, start, dotCount-1, x-1, y) || completeCircuit(g, start, dotCount-1, x, y+1) {
