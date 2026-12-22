@@ -101,8 +101,7 @@ func blocksDown(c string) bool {
 	return strings.Contains("JL-#", c)
 }
 
-func fillCell(g *Grid, x, y int) bool {
-	traces := possibleTraces(*g, x, y)
+func fillCell(g *Grid, x, y int, traces int) bool {
 	switch traces {
 	case traceJ:
 		g.set(x, y, 'J')
@@ -190,13 +189,15 @@ func fillGrid(g *Grid) {
 	var q Queue
 	for x := range g.width {
 		for y := range g.height {
-			if fillCell(g, x, y) {
+			traces := possibleTraces(*g, x, y)
+			if fillCell(g, x, y, traces) {
 				q.PushNeighbors(x, y)
 			}
 		}
 	}
 	for c, ok := q.PopFront(); ok; c, ok = q.PopFront() {
-		if fillCell(g, c.X, c.Y) {
+		traces := possibleTraces(*g, c.X, c.Y)
+		if fillCell(g, c.X, c.Y, traces) {
 			q.PushNeighbors(c.X, c.Y)
 		}
 	}
@@ -332,4 +333,25 @@ func CountCircuits(g Grid) int {
 	} else {
 		return 2
 	}
+}
+
+func CompleteCircuit(g Grid) bool {
+	dotCount := 0
+	for _, c := range g.grid {
+		if c == '.' {
+			dotCount += 1
+		}
+	}
+	i := slices.Index(g.grid, '.')
+	x := i % g.width
+	y := i / g.width
+	return completeCircuit(g, dotCount, x, y)
+}
+
+func completeCircuit(g Grid, docCount int, x, y int) bool {
+	traces := possibleTraces(g, x, y)
+	if traces&trace7 != 0 {
+		g.set(x, y, '7')
+	}
+
 }
