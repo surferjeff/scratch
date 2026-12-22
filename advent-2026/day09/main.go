@@ -105,15 +105,6 @@ const (
 	DirLeft  = 1 << 3 // 8
 )
 
-var allShapes = [...]byte{
-	DirUp | DirDown,    // |
-	DirLeft | DirRight, // -
-	DirDown | DirRight, // F
-	DirDown | DirLeft,  // 7
-	DirUp | DirRight,   // L
-	DirUp | DirLeft,    // J
-}
-
 func FillGrid(g *Grid) {
 	var q Queue
 	for x := range g.width {
@@ -167,12 +158,19 @@ func possibleTraces(g Grid, x, y int) byte {
 
 	var match byte
 	count := 0
-	for _, shape := range allShapes {
+	checkShape := func(shape byte) {
 		if (shape&mustDirs) == mustDirs && (shape&cannotDirs) == 0 {
 			match = shape
 			count++
 		}
 	}
+	checkShape(DirUp | DirDown)    // |
+	checkShape(DirLeft | DirRight) // -
+	checkShape(DirDown | DirRight) // F
+	checkShape(DirDown | DirLeft)  // 7
+	checkShape(DirUp | DirRight)   // L
+	checkShape(DirUp | DirLeft)    // J
+
 	if count == 1 {
 		return match
 	}
