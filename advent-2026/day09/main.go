@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"slices"
 	"strings"
 )
 
@@ -13,10 +12,12 @@ func main() {
 	if nil != err {
 		panic(err)
 	}
-	text := string(bytes)
-	grid := GridFromText(text)
+	grid := GridFromText(string(bytes))
 	FillGrid(&grid)
-	fmt.Printf("Print time: %v micoseconds\n\n", calculatePrintTime(grid))
+	fmt.Printf("Part 1: %v microseconds\n", calculatePrintTime(grid))
+
+	SolvePart2(&grid)
+	fmt.Printf("Part 2: %v microseconds\n", calculatePrintTime(grid))
 }
 
 type Grid struct {
@@ -25,9 +26,7 @@ type Grid struct {
 }
 
 func GridFromText(text string) Grid {
-	text = strings.TrimSpace(text)
-	lines := strings.Split(text, "\n")
-	return GridFromLines(lines)
+	return GridFromLines(strings.Split(strings.TrimSpace(text), "\n"))
 }
 
 type Maps struct {
@@ -55,18 +54,12 @@ func makeMaps() Maps {
 }
 
 func GridFromLines(lines []string) Grid {
-	height := len(lines)
-	width := len(lines[0])
-	g := Grid{
-		width:  width,
-		height: height,
-		grid:   make([]byte, width*height),
-	}
+	height, width := len(lines), len(strings.TrimSpace(lines[0]))
+	g := Grid{width: width, height: height, grid: make([]byte, width*height)}
 	maps := makeMaps()
 	j := 0
 	for _, line := range lines {
-		line = strings.TrimSpace(line)
-		for _, c := range line {
+		for _, c := range strings.TrimSpace(line) {
 			g.grid[j] = maps.charToTrace[c]
 			j += 1
 		}
@@ -77,25 +70,12 @@ func GridFromLines(lines []string) Grid {
 func (g Grid) get(x, y int) byte {
 	if x < 0 || y < 0 || x >= g.width || y >= g.height {
 		return 0
-	} else {
-		return g.grid[g.width*y+x]
 	}
+	return g.grid[g.width*y+x]
 }
 
-func (g *Grid) set(x, y int, v byte) bool {
-	if x < 0 || y < 0 || x >= g.width || y >= g.height {
-		panic("index out of bounds")
-	} else {
-		g.grid[g.width*y+x] = v
-	}
-	return true
-}
-
-func (g Grid) Clone() Grid {
-	grid := make([]byte, g.width*g.height)
-	copy(grid, g.grid)
-	g.grid = grid
-	return g
+func (g *Grid) set(x, y int, v byte) {
+	g.grid[g.width*y+x] = v
 }
 
 const (
@@ -105,76 +85,153 @@ const (
 	DirLeft  = 1 << 3 // 8
 )
 
-func FillGrid(g *Grid) {
-	var q Queue
-	for x := range g.width {
-		for y := range g.height {
-			trace := possibleTraces(*g, x, y)
-			if fillCell(g, x, y, trace) {
-				q.PushNeighbors(x, y)
-			}
-		}
-	}
-	for c, ok := q.PopFront(); ok; c, ok = q.PopFront() {
-		traces := possibleTraces(*g, c.X, c.Y)
-		if fillCell(g, c.X, c.Y, traces) {
-			q.PushNeighbors(c.X, c.Y)
-		}
-	}
+type dirInfo struct {
+	dx, dy   int
+	dir, opp byte
 }
 
-func fillCell(g *Grid, x, y int, trace byte) bool {
-	if trace != 0 {
-		g.set(x, y, trace)
-		return true
+var dirs = []dirInfo{
+	{0, -1, DirUp, DirDown},
+	{1, 0, DirRight, DirLeft},
+	{0, 1, DirDown, DirUp},
+	{-1, 0, DirLeft, DirRight},
+}
+
+var allShapes = []byte{
+	DirUp | DirDown, DirLeft | DirRight,
+	DirDown | DirRight, DirDown | DirLeft,
+	DirUp | DirRight, DirUp | DirLeft,
+}
+
+func canPlace(g Grid, x, y int, s byte) bool {
+	for _, d := range dirs {
+		n := g.get(x+d.dx, y+d.dy)
+		if s&d.dir != 0 {
+			if n == 0 || (n != 0xFF && n&d.opp == 0) {
+				return false
+			}
+		} else if n != 0xFF && n&d.opp != 0 {
+			return false
+		}
 	}
-	return false
+	return true
 }
 
 func possibleTraces(g Grid, x, y int) byte {
-	if 0xFF != g.get(x, y) {
+	if g.get(x, y) != 0xFF {
 		return 0
 	}
-	var mustDirs byte
-	var cannotDirs byte
-
-	checkNeighbor := func(dir, opp byte, nx, ny int) {
-		val := g.get(nx, ny)
-		if val == 0 { // border or '#'
-			cannotDirs |= dir
-		} else if val != 0xFF { // already determined trace
-			if val&opp != 0 {
-				mustDirs |= dir
-			} else {
-				cannotDirs |= dir
-			}
-		}
-	}
-
-	checkNeighbor(DirUp, DirDown, x, y-1)
-	checkNeighbor(DirDown, DirUp, x, y+1)
-	checkNeighbor(DirLeft, DirRight, x-1, y)
-	checkNeighbor(DirRight, DirLeft, x+1, y)
-
 	var match byte
 	count := 0
-	checkShape := func(shape byte) {
-		if (shape&mustDirs) == mustDirs && (shape&cannotDirs) == 0 {
-			match = shape
+	for _, s := range allShapes {
+		if canPlace(g, x, y, s) {
+			match = s
 			count++
 		}
 	}
-	checkShape(DirUp | DirDown)    // |
-	checkShape(DirLeft | DirRight) // -
-	checkShape(DirDown | DirRight) // F
-	checkShape(DirDown | DirLeft)  // 7
-	checkShape(DirUp | DirRight)   // L
-	checkShape(DirUp | DirLeft)    // J
-
 	if count == 1 {
 		return match
 	}
 	return 0
+}
+
+func FillGrid(g *Grid) {
+	for changed := true; changed; {
+		changed = false
+		for y := range g.height {
+			for x := range g.width {
+				if g.get(x, y) == 0xFF {
+					if t := possibleTraces(*g, x, y); t != 0 {
+						g.set(x, y, t)
+						changed = true
+					}
+				}
+			}
+		}
+	}
+}
+
+func formsPrematureCycle(g Grid, x, y int, s byte, totalTraces int) bool {
+	var di dirInfo
+	for _, d := range dirs {
+		if s&d.dir != 0 {
+			di = d
+			break
+		}
+	}
+	cx, cy, length := x, y, 0
+	for {
+		cx += di.dx
+		cy += di.dy
+		length++
+		if cx == x && cy == y {
+			return length < totalTraces
+		}
+		val := g.get(cx, cy)
+		if val == 0 || val == 0xFF {
+			return false
+		}
+		for _, d := range dirs {
+			if d.dir == (val &^ di.opp) {
+				di = d
+				break
+			}
+		}
+	}
+}
+
+func SolvePart2(g *Grid) bool {
+	FillGrid(g)
+	totalTraces := 0
+	for _, b := range g.grid {
+		if b != 0 {
+			totalTraces++
+		}
+	}
+	return solve(g, totalTraces)
+}
+
+func solve(g *Grid, totalTraces int) bool {
+	bestX, bestY, minChoices := -1, -1, 7
+	var bestShapes [6]byte
+	for y := range g.height {
+		for x := range g.width {
+			if g.get(x, y) != 0xFF {
+				continue
+			}
+			var shapes [6]byte
+			nShapes := 0
+			for _, s := range allShapes {
+				if canPlace(*g, x, y, s) && !formsPrematureCycle(*g, x, y, s, totalTraces) {
+					shapes[nShapes] = s
+					nShapes++
+				}
+			}
+			if nShapes == 0 {
+				return false
+			}
+			if nShapes < minChoices {
+				bestX, bestY, minChoices, bestShapes = x, y, nShapes, shapes
+				if minChoices == 1 {
+					break
+				}
+			}
+		}
+		if minChoices == 1 {
+			break
+		}
+	}
+	if bestX == -1 {
+		return true
+	}
+	for i := range minChoices {
+		g.set(bestX, bestY, bestShapes[i])
+		if solve(g, totalTraces) {
+			return true
+		}
+		g.set(bestX, bestY, 0xFF)
+	}
+	return false
 }
 
 func printGrid(g Grid) {
@@ -212,42 +269,4 @@ func makePrintTimes() []int {
 	times[DirUp|DirRight] = 11
 	times[DirUp|DirLeft] = 13
 	return times
-}
-
-type Coord struct {
-	X, Y int
-}
-
-type Queue struct {
-	front []Coord
-	back  []Coord
-}
-
-func (q *Queue) PushBack(x, y int) {
-	q.back = append(q.back, Coord{x, y})
-}
-
-func (q *Queue) PopFront() (Coord, bool) {
-	if len(q.front) == 0 {
-		slices.Reverse(q.back)
-		q.front = q.back
-		q.back = nil
-	}
-	frontLen := len(q.front)
-	if frontLen > 0 {
-		frontLen -= 1
-		c := q.front[frontLen]
-		q.front = q.front[0:frontLen]
-		return c, true
-	} else {
-		var c Coord
-		return c, false
-	}
-}
-
-func (q *Queue) PushNeighbors(x, y int) {
-	q.PushBack(x+1, y)
-	q.PushBack(x-1, y)
-	q.PushBack(x, y+1)
-	q.PushBack(x, y-1)
 }

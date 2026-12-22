@@ -45,3 +45,36 @@ L...#...-.
 	printGrid(grid)
 	expectPrintTime(t, grid, 1853455)
 }
+
+func TestPart2Example1(t *testing.T) {
+	text := `
+...#..
+......
+F...F.
+L..7..
+......
+...#..
+`
+	grid := GridFromText(text)
+	SolvePart2(&grid)
+	printGrid(grid)
+	expectPrintTime(t, grid, 662985)
+}
+
+func TestPart2Example2(t *testing.T) {
+	text := `
+..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........
+`
+	grid := GridFromText(text)
+	SolvePart2(&grid)
+	expectPrintTime(t, grid, 2663193)
+}
