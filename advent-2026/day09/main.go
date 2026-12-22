@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"io/fs"
-	"math/bits"
 	"os"
 	"slices"
 	"strings"
@@ -106,12 +105,21 @@ const (
 	DirLeft  = 1 << 3 // 8
 )
 
+var allShapes = [...]byte{
+	DirUp | DirDown,    // |
+	DirLeft | DirRight, // -
+	DirDown | DirRight, // F
+	DirDown | DirLeft,  // 7
+	DirUp | DirRight,   // L
+	DirUp | DirLeft,    // J
+}
+
 func FillGrid(g *Grid) {
 	var q Queue
 	for x := range g.width {
 		for y := range g.height {
-			traces := possibleTraces(*g, x, y)
-			if fillCell(g, x, y, traces) {
+			trace := possibleTraces(*g, x, y)
+			if fillCell(g, x, y, trace) {
 				q.PushNeighbors(x, y)
 			}
 		}
@@ -124,33 +132,56 @@ func FillGrid(g *Grid) {
 	}
 }
 
-func fillCell(g *Grid, x, y int, traces uint) bool {
-	if 2 == bits.OnesCount(traces) {
-		g.set(x, y, byte(traces))
+func fillCell(g *Grid, x, y int, trace byte) bool {
+	if trace != 0 {
+		g.set(x, y, trace)
 		return true
-	} else {
-		return false
 	}
+	return false
 }
 
-func possibleTraces(g Grid, x, y int) uint {
-	var traces uint
+func possibleTraces(g Grid, x, y int) byte {
 	if 0xFF != g.get(x, y) {
-		return traces
+		return 0
 	}
-	if g.get(x-1, y)&DirRight != 0 {
-		traces |= DirLeft
+	var mustDirs byte
+	var cannotDirs byte
+
+	neighbors := [...]struct {
+		d, opp byte
+		dx, dy int
+	}{
+		{DirUp, DirDown, 0, -1},
+		{DirDown, DirUp, 0, 1},
+		{DirLeft, DirRight, -1, 0},
+		{DirRight, DirLeft, 1, 0},
 	}
-	if g.get(x+1, y)&DirLeft != 0 {
-		traces |= DirRight
+
+	for _, n := range neighbors {
+		val := g.get(x+n.dx, y+n.dy)
+		if val == 0 { // border or '#'
+			cannotDirs |= n.d
+		} else if val != 0xFF { // already determined trace
+			if val&n.opp != 0 {
+				mustDirs |= n.d
+			} else {
+				cannotDirs |= n.d
+			}
+		}
 	}
-	if g.get(x, y-1)&DirDown != 0 {
-		traces |= DirUp
+
+	var match byte
+	count := 0
+	for _, shape := range allShapes {
+		if (shape&mustDirs) == mustDirs && (shape&cannotDirs) == 0 {
+			match = shape
+			count++
+		}
 	}
-	if g.get(x, y+1)&DirUp != 0 {
-		traces |= DirDown
+	if count == 1 {
+		return match
 	}
-	return traces
+	return 0
 }
 
 func printGrid(g Grid) {
