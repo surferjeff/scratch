@@ -29,11 +29,11 @@ func TestSimple(t *testing.T) {
 	fmt.Println()
 }
 
-func TestAnother(t *testing.T) {
+func TestCompleteCircuit(t *testing.T) {
 	text := `
 F.
 .J
-	`
+`
 	grid := GridFromText(text)
 
 	if !CompleteCircuit(grid) {
