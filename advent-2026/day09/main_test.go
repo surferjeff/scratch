@@ -24,9 +24,27 @@ func TestSimple(t *testing.T) {
 	if !CompleteCircuit(grid) {
 		panic("Failed to complete circuit.")
 	}
+	fmt.Println()
 	printGrid(grid)
 	fmt.Println()
+}
 
+func TestAnother(t *testing.T) {
+	text := `
+...-.
+.#...
+.....
+`
+	grid := GridFromText(text)
+	fillGrid(&grid)
+	printGrid(grid)
+
+	if !CompleteCircuit(grid) {
+		panic("Failed to complete circuit.")
+	}
+	fmt.Println()
+	printGrid(grid)
+	fmt.Println()
 }
 
 func Test2(t *testing.T) {
@@ -53,6 +71,7 @@ L...#...-.
 	if !CompleteCircuit(grid) {
 		panic("Failed to complete circuit.")
 	}
+	fmt.Println()
 	printGrid(grid)
 	fmt.Println()
 
