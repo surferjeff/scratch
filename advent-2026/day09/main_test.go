@@ -15,6 +15,10 @@ func TestSimple(t *testing.T) {
 	fillGrid(&grid)
 	printGrid(grid)
 	fmt.Printf("Print time: %v micoseconds\n\n", calculatePrintTime(grid))
+	n := CountCircuits(grid)
+	if 1 != n {
+		panic(fmt.Sprintf("Expected 1, got %d", n))
+	}
 }
 
 func Test2(t *testing.T) {
@@ -34,4 +38,8 @@ L...#...-.
 	fillGrid(&grid)
 	printGrid(grid)
 	fmt.Printf("Print time: %v micoseconds\n\n", calculatePrintTime(grid))
+	n := CountCircuits(grid)
+	if 0 != n {
+		panic(fmt.Sprintf("Expected 0, got %d", n))
+	}
 }

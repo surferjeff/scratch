@@ -277,3 +277,59 @@ func (q *Queue) PushNeighbors(x, y int) {
 	q.PushBack(x, y+1)
 	q.PushBack(x, y-1)
 }
+
+// Returns 2 if grid contains more than 1 circuit.
+func CountCircuits(g Grid) int {
+	// Find a starting place
+	var start Coord
+	var hashCount int
+	for x := range g.width {
+		for y := range g.width {
+			c := g.get(x, y)
+			switch c {
+			case '#':
+				hashCount += 1
+			case '.':
+				// nothing to do
+			default:
+				start = Coord{x, y}
+			}
+		}
+	}
+	visited := make(map[Coord]bool)
+	pos := start
+	length := 0
+	for ; length == 0 || pos != start; length++ {
+		c := string(g.get(pos.X, pos.Y))
+		leftCoord := Coord{X: pos.X - 1, Y: pos.Y}
+		if connectsLeft(c) && !visited[leftCoord] {
+			visited[leftCoord] = true
+			pos = leftCoord
+			continue
+		}
+		rightCoord := Coord{X: pos.X + 1, Y: pos.Y}
+		if connectsRight(c) && !visited[rightCoord] {
+			visited[rightCoord] = true
+			pos = rightCoord
+			continue
+		}
+		upCoord := Coord{X: pos.X, Y: pos.Y - 1}
+		if connectsUp(c) && !visited[upCoord] {
+			visited[upCoord] = true
+			pos = upCoord
+			continue
+		}
+		downCoord := Coord{X: pos.X, Y: pos.Y + 1}
+		if connectsDown(c) && !visited[downCoord] {
+			visited[downCoord] = true
+			pos = downCoord
+			continue
+		}
+		return 0
+	}
+	if length+hashCount == g.width*g.height {
+		return 1
+	} else {
+		return 2
+	}
+}
