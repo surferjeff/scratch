@@ -117,7 +117,7 @@ func canPlace(g Grid, x, y int, s byte) bool {
 	return true
 }
 
-func possibleTraces(g Grid, x, y int) byte {
+func deduceTrace(g Grid, x, y int) byte {
 	if g.get(x, y) != 0xFF {
 		return 0
 	}
@@ -141,7 +141,7 @@ func FillGrid(g *Grid) {
 		for y := range g.height {
 			for x := range g.width {
 				if g.get(x, y) == 0xFF {
-					if t := possibleTraces(*g, x, y); t != 0 {
+					if t := deduceTrace(*g, x, y); t != 0 {
 						g.set(x, y, t)
 						changed = true
 					}
