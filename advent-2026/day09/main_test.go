@@ -19,6 +19,14 @@ func TestSimple(t *testing.T) {
 	if 1 != n {
 		panic(fmt.Sprintf("Expected 1, got %d", n))
 	}
+
+	grid = GridFromText(text)
+	if !CompleteCircuit(grid) {
+		panic("Failed to complete circuit.")
+	}
+	printGrid(grid)
+	fmt.Println()
+
 }
 
 func Test2(t *testing.T) {
@@ -42,4 +50,10 @@ L...#...-.
 	if 0 != n {
 		panic(fmt.Sprintf("Expected 0, got %d", n))
 	}
+	if !CompleteCircuit(grid) {
+		panic("Failed to complete circuit.")
+	}
+	printGrid(grid)
+	fmt.Println()
+
 }

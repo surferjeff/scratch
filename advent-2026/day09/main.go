@@ -345,13 +345,54 @@ func CompleteCircuit(g Grid) bool {
 	i := slices.Index(g.grid, '.')
 	x := i % g.width
 	y := i / g.width
-	return completeCircuit(g, dotCount, x, y)
+	return completeCircuit(g, Coord{x, y}, dotCount, x, y)
 }
 
-func completeCircuit(g Grid, docCount int, x, y int) bool {
+func completeCircuit(g Grid, start Coord, dotCount int, x, y int) bool {
+	fmt.Printf("%d ", dotCount)
+	if dotCount == 0 {
+		return x == start.X && y == start.Y
+	}
 	traces := possibleTraces(g, x, y)
+	if 0 == traces {
+		return false
+	}
 	if traces&trace7 != 0 {
 		g.set(x, y, '7')
+		if completeCircuit(g, start, dotCount-1, x-1, y) || completeCircuit(g, start, dotCount-1, x, y+1) {
+			return true
+		}
 	}
-
+	if traces&traceF != 0 {
+		g.set(x, y, 'F')
+		if completeCircuit(g, start, dotCount-1, x+1, y) || completeCircuit(g, start, dotCount-1, x, y+1) {
+			return true
+		}
+	}
+	if traces&traceL != 0 {
+		g.set(x, y, 'L')
+		if completeCircuit(g, start, dotCount-1, x+1, y) || completeCircuit(g, start, dotCount-1, x, y-1) {
+			return true
+		}
+	}
+	if traces&traceJ != 0 {
+		g.set(x, y, 'J')
+		if completeCircuit(g, start, dotCount-1, x-1, y) || completeCircuit(g, start, dotCount-1, x, y-1) {
+			return true
+		}
+	}
+	if traces&traceHoriz != 0 {
+		g.set(x, y, '-')
+		if completeCircuit(g, start, dotCount-1, x-1, y) || completeCircuit(g, start, dotCount-1, x+1, y) {
+			return true
+		}
+	}
+	if traces&traceVert != 0 {
+		g.set(x, y, '|')
+		if completeCircuit(g, start, dotCount-1, x, y-1) || completeCircuit(g, start, dotCount-1, x, y+1) {
+			return true
+		}
+	}
+	g.set(x, y, '.')
+	return false
 }
