@@ -126,6 +126,9 @@ func FillGrid(g *Grid) {
 		}
 	}
 	for c, ok := q.PopFront(); ok; c, ok = q.PopFront() {
+		if 0xFF != g.get(c.X, c.Y) {
+			continue
+		}
 		traces := possibleTraces(*g, c.X, c.Y)
 		if fillCell(g, c.X, c.Y, traces) {
 			q.PushNeighbors(c.X, c.Y)

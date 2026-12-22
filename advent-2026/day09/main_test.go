@@ -21,6 +21,7 @@ func TestSimple(t *testing.T) {
 ...
 `
 	grid := GridFromText(text)
+	printGrid(grid)
 	FillGrid(&grid)
 	printGrid(grid)
 	expectPrintTime(t, grid, 50104)
