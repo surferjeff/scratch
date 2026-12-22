@@ -106,15 +106,6 @@ const (
 	DirLeft  = 1 << 3 // 8
 )
 
-const (
-	traceJ     = DirUp | DirLeft
-	traceL     = DirUp | DirRight
-	traceF     = DirDown | DirRight
-	trace7     = DirDown | DirLeft
-	traceHoriz = DirLeft | DirRight
-	traceVert  = DirUp | DirDown
-)
-
 func FillGrid(g *Grid) {
 	var q Queue
 	for x := range g.width {
@@ -190,12 +181,12 @@ func calculatePrintTime(g Grid) int {
 
 func makePrintTimes() []int {
 	times := make([]int, 256)
-	times[traceVert] = 2
-	times[traceHoriz] = 3
-	times[traceF] = 5
-	times[trace7] = 7
-	times[traceL] = 11
-	times[traceJ] = 13
+	times[DirUp|DirDown] = 2
+	times[DirLeft|DirRight] = 3
+	times[DirDown|DirRight] = 5
+	times[DirDown|DirLeft] = 7
+	times[DirUp|DirRight] = 11
+	times[DirUp|DirLeft] = 13
 	return times
 }
 
