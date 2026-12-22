@@ -147,28 +147,23 @@ func possibleTraces(g Grid, x, y int) byte {
 	var mustDirs byte
 	var cannotDirs byte
 
-	neighbors := [...]struct {
-		d, opp byte
-		dx, dy int
-	}{
-		{DirUp, DirDown, 0, -1},
-		{DirDown, DirUp, 0, 1},
-		{DirLeft, DirRight, -1, 0},
-		{DirRight, DirLeft, 1, 0},
-	}
-
-	for _, n := range neighbors {
-		val := g.get(x+n.dx, y+n.dy)
+	checkNeighbor := func(dir, opp byte, nx, ny int) {
+		val := g.get(nx, ny)
 		if val == 0 { // border or '#'
-			cannotDirs |= n.d
+			cannotDirs |= dir
 		} else if val != 0xFF { // already determined trace
-			if val&n.opp != 0 {
-				mustDirs |= n.d
+			if val&opp != 0 {
+				mustDirs |= dir
 			} else {
-				cannotDirs |= n.d
+				cannotDirs |= dir
 			}
 		}
 	}
+
+	checkNeighbor(DirUp, DirDown, x, y-1)
+	checkNeighbor(DirDown, DirUp, x, y+1)
+	checkNeighbor(DirLeft, DirRight, x-1, y)
+	checkNeighbor(DirRight, DirLeft, x+1, y)
 
 	var match byte
 	count := 0
