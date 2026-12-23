@@ -20,7 +20,7 @@ func main() {
 type Grid struct {
 	width, height int
 	grid          []byte
-	oob           byte
+	outOfBounds   byte
 }
 
 func NewGrid(width, height int, oob byte) Grid {
@@ -57,7 +57,7 @@ func GridFromLines(lines []string) Grid {
 
 func (g Grid) get(x, y int) byte {
 	if x < 0 || y < 0 || x >= g.width || y >= g.height {
-		return g.oob
+		return g.outOfBounds
 	}
 	return g.grid[g.width*y+x]
 }
@@ -127,19 +127,19 @@ func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
 	for path := q.Pop(); path.length > 0; path = q.Pop() {
 		head := path.head
 		for _, dir := range directions {
-			n := Coord{X: head.X + dir.X, Y: head.Y + dir.Y}
-			if visited.get(n.X, n.Y) > 0 {
+			neighbor := Coord{X: head.X + dir.X, Y: head.Y + dir.Y}
+			if visited.get(neighbor.X, neighbor.Y) > 0 {
 				continue
 			}
-			visited.set(n.X, n.Y, 1)
-			c := g.get(n.X, n.Y)
+			visited.set(neighbor.X, neighbor.Y, 1)
+			c := g.get(neighbor.X, neighbor.Y)
 			switch c {
 			case '@':
 				// Found a robot at n.
-				return path.shelter, n, path.length
+				return path.shelter, neighbor, path.length
 			case '.':
 				q.Push(Path{
-					head:    n,
+					head:    neighbor,
 					length:  path.length + 1,
 					shelter: path.shelter,
 				})
