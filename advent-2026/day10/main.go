@@ -13,11 +13,8 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	grids := GridsFromText(string(input))
-	for _, grid := range grids {
-		PrintGrid(grid)
-		fmt.Println()
-	}
+	solution := SolvePart1(string(input))
+	fmt.Printf("part 1: %d\n", solution)
 }
 
 type Grid struct {
@@ -106,8 +103,6 @@ func SolveOne(g Grid) int {
 	}
 	sum := 0
 	for len(shelters) > 0 {
-		PrintGrid(g)
-		fmt.Println()
 		shelter, robot, length := FindNearestRobot(g, shelters)
 		sum += length
 		g.set(shelter.X, shelter.Y, '.')
