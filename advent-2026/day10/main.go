@@ -1,0 +1,74 @@
+package main
+
+import (
+	"fmt"
+	"io/fs"
+	"os"
+	"strings"
+)
+
+func main() {
+	input, err := fs.ReadFile(os.DirFS("."), "input.txt")
+	if err != nil {
+		panic(err)
+	}
+	grids := GridsFromText(string(input))
+	for _, grid := range grids {
+		PrintGrid(grid)
+		fmt.Println()
+	}
+}
+
+type Grid struct {
+	width, height int
+	grid          []byte
+}
+
+func GridsFromText(text string) []Grid {
+	var grids []Grid
+	lines := strings.Split(strings.TrimSpace(text), "\n")
+	lines = append(lines, "")
+	start := 0
+	for i, line := range lines {
+		line = strings.TrimSpace(line)
+		if line == "" && i > start {
+			grids = append(grids, GridFromLines(lines[start:i]))
+			start = i + 1
+		}
+	}
+	return grids
+}
+
+func GridFromLines(lines []string) Grid {
+	height, width := len(lines), len(strings.TrimSpace(lines[0]))
+	g := Grid{width: width, height: height, grid: make([]byte, width*height)}
+	j := 0
+	for _, line := range lines {
+		for _, c := range strings.TrimSpace(line) {
+			g.grid[j] = byte(c)
+			j += 1
+		}
+	}
+	return g
+}
+
+func (g Grid) get(x, y int) byte {
+	if x < 0 || y < 0 || x >= g.width || y >= g.height {
+		return 0
+	}
+	return g.grid[g.width*y+x]
+}
+
+func (g *Grid) set(x, y int, v byte) {
+	g.grid[g.width*y+x] = v
+}
+
+func PrintGrid(g Grid) {
+	line := make([]byte, g.width)
+	for y := range g.height {
+		start := y * g.width
+		end := start + g.width
+		copy(line, g.grid[start:end])
+		fmt.Println(string(line))
+	}
+}
