@@ -146,10 +146,10 @@ func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
 				path.head = n
 				path.length += 1
 				q.Push(path)
-				g.set(n.X, n.Y, '*')
-				PrintGrid(g)
-				fmt.Println()
-				_ = 2
+				// g.set(n.X, n.Y, '*')
+				// PrintGrid(g)
+				// fmt.Println()
+				// _ = 2
 			}
 		}
 	}
