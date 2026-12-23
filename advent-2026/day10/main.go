@@ -72,3 +72,16 @@ func PrintGrid(g Grid) {
 		fmt.Println(string(line))
 	}
 }
+
+type Coord struct {
+	X, Y int
+}
+
+func FindShelters(g Grid) {
+	var shelters []Coord
+	for i, c := range g.grid {
+		if c == 'S' {
+			shelters = append(shelters, Coord{X: i % g.width, Y: i / g.width})
+		}
+	}
+}
