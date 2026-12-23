@@ -90,13 +90,32 @@ var directions = []Coord{
 	{0, -1},
 }
 
-func FindShelters(g Grid) {
+func SolvePart1(text string) int {
+	grids := GridsFromText(text)
+	product := 1
+	for _, grid := range grids {
+		product *= SolveOne(grid)
+	}
+	return product
+}
+
+func SolveOne(g Grid) int {
 	var shelters []Coord
 	for i, c := range g.grid {
 		if c == 'S' {
 			shelters = append(shelters, Coord{X: i % g.width, Y: i / g.width})
 		}
 	}
+	sum := 0
+	for len(shelters) > 0 {
+		shelter, robot, length := FindNearestRobot(g, shelters)
+		sum += length
+		g.set(shelter.X, shelter.Y, '.')
+		g.set(robot.X, robot.Y, '.')
+		i := slices.Index(shelters, shelter)
+		shelters = slices.Delete(shelters, i, i+1)
+	}
+	return sum
 }
 
 // Returns the shelter coordinate, robot coordinate, and length of path.
