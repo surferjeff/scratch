@@ -29,7 +29,7 @@ func Eval(line string, acc int) int {
 	// 0   1 2    3 4   5  6  7  8
 	// acc = 2109 - acc if acc > 1055
 	var x int
-	fmt.Scan(words[2], &x)
+	fmt.Sscan(words[2], &x)
 	return x - acc
 }
 
