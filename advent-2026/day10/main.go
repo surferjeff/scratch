@@ -124,14 +124,13 @@ func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
 	var q Queue
 	visited := NewGrid(g.width, g.height, 1)
 	for _, shelter := range shelters {
-		var path Path
-		path = append(path, shelter)
+		path := Path{shelter: shelter, head: shelter, length: 1}
 		q.Push(path)
 		visited.set(shelter.X, shelter.Y, 1)
 	}
 	// Breadth-first search from all the shelters at once.
-	for path := q.Pop(); path != nil; path = q.Pop() {
-		head := path[len(path)-1]
+	for path := q.Pop(); path.length > 0; path = q.Pop() {
+		head := path.head
 		for _, dir := range directions {
 			n := Coord{X: head.X + dir.X, Y: head.Y + dir.Y}
 			if visited.get(n.X, n.Y) > 0 {
@@ -142,9 +141,11 @@ func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
 			switch c {
 			case '@':
 				// Found a robot at n.
-				return path[0], n, len(path) + 1
+				return path.shelter, n, path.length + 1
 			case '.':
-				q.Push(append(path, n))
+				path.head = n
+				path.length += 1
+				q.Push(path)
 				g.set(n.X, n.Y, '*')
 				PrintGrid(g)
 				fmt.Println()
@@ -155,7 +156,10 @@ func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
 	panic("No path found")
 }
 
-type Path = []Coord
+type Path struct {
+	shelter, head Coord
+	length        int
+}
 
 type Queue struct {
 	front, back []Path
@@ -172,7 +176,8 @@ func (q *Queue) Pop() Path {
 		q.back = nil
 	}
 	if len(q.front) == 0 {
-		return nil
+		var zero Path
+		return zero
 	} else {
 		newLen := len(q.front) - 1
 		path := q.front[newLen]
