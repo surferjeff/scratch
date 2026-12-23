@@ -70,12 +70,10 @@ func (g *Grid) set(x, y int, v byte) {
 }
 
 func PrintGrid(g Grid) {
-	line := make([]byte, g.width)
 	for y := range g.height {
 		start := y * g.width
 		end := start + g.width
-		copy(line, g.grid[start:end])
-		fmt.Println(string(line))
+		fmt.Println(string(g.grid[start:end]))
 	}
 }
 
@@ -108,6 +106,8 @@ func SolveOne(g Grid) int {
 	}
 	sum := 0
 	for len(shelters) > 0 {
+		PrintGrid(g)
+		fmt.Println()
 		shelter, robot, length := FindNearestRobot(g, shelters)
 		sum += length
 		g.set(shelter.X, shelter.Y, '.')
