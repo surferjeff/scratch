@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -22,6 +23,10 @@ func main() {
 type Grid struct {
 	width, height int
 	grid          []byte
+}
+
+func NewGrid(width, height int) Grid {
+	return Grid{width, height, make([]byte, width*height)}
 }
 
 func GridsFromText(text string) []Grid {
@@ -83,5 +88,36 @@ func FindShelters(g Grid) {
 		if c == 'S' {
 			shelters = append(shelters, Coord{X: i % g.width, Y: i / g.width})
 		}
+	}
+	var q Queue
+	for _, shelter := range shelters {
+		q.Push([]Coord{shelter})
+	}
+
+}
+
+type Path = []Coord
+
+type Queue struct {
+	front, back []Path
+}
+
+func (q *Queue) Push(path Path) {
+	q.back = append(q.back, path)
+}
+
+func (q *Queue) Pop() Path {
+	if len(q.front) == 0 {
+		q.front = q.back
+		slices.Reverse(q.front)
+		q.back = nil
+	}
+	if len(q.front) == 0 {
+		return nil
+	} else {
+		newLen := len(q.front) - 1
+		path := q.front[newLen]
+		q.front = q.front[0:newLen]
+		return path
 	}
 }
