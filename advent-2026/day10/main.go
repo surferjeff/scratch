@@ -23,10 +23,11 @@ func main() {
 type Grid struct {
 	width, height int
 	grid          []byte
+	oob           byte
 }
 
-func NewGrid(width, height int) Grid {
-	return Grid{width, height, make([]byte, width*height)}
+func NewGrid(width, height int, oob byte) Grid {
+	return Grid{width, height, make([]byte, width*height), oob}
 }
 
 func GridsFromText(text string) []Grid {
@@ -59,7 +60,7 @@ func GridFromLines(lines []string) Grid {
 
 func (g Grid) get(x, y int) byte {
 	if x < 0 || y < 0 || x >= g.width || y >= g.height {
-		return 0
+		return g.oob
 	}
 	return g.grid[g.width*y+x]
 }
@@ -82,6 +83,13 @@ type Coord struct {
 	X, Y int
 }
 
+var directions = []Coord{
+	{1, 0},
+	{-1, 0},
+	{0, 1},
+	{0, -1},
+}
+
 func FindShelters(g Grid) {
 	var shelters []Coord
 	for i, c := range g.grid {
@@ -89,11 +97,39 @@ func FindShelters(g Grid) {
 			shelters = append(shelters, Coord{X: i % g.width, Y: i / g.width})
 		}
 	}
-	var q Queue
-	for _, shelter := range shelters {
-		q.Push([]Coord{shelter})
-	}
+}
 
+// Returns the shelter coordinate, robot coordinate, and length of path.
+func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
+	// Now find the path from a shelter to the nearest robot.
+	var q Queue
+	visited := NewGrid(g.width, g.height, 1)
+	for _, shelter := range shelters {
+		var path Path
+		path = append(path, shelter)
+		q.Push(path)
+		visited.set(shelter.X, shelter.Y, 1)
+	}
+	// Breadth-first search from all the shelters at once.
+	for path := q.Pop(); path != nil; path = q.Pop() {
+		head := path[len(path)-1]
+		for _, dir := range directions {
+			n := Coord{X: head.X + dir.X, Y: head.Y + dir.Y}
+			if visited.get(n.X, n.Y) > 0 {
+				continue
+			}
+			visited.set(n.X, n.Y, 1)
+			c := g.get(n.X, n.Y)
+			switch c {
+			case '@':
+				// Found a robot at n.
+				return path[0], n, len(path) + 1
+			case '.':
+				q.Push(append(path, n))
+			}
+		}
+	}
+	panic("No path found")
 }
 
 type Path = []Coord
