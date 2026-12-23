@@ -141,11 +141,13 @@ func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
 			switch c {
 			case '@':
 				// Found a robot at n.
-				return path.shelter, n, path.length + 1
+				return path.shelter, n, path.length
 			case '.':
-				path.head = n
-				path.length += 1
-				q.Push(path)
+				q.Push(Path{
+					head:    n,
+					length:  path.length + 1,
+					shelter: path.shelter,
+				})
 				// g.set(n.X, n.Y, '*')
 				// PrintGrid(g)
 				// fmt.Println()

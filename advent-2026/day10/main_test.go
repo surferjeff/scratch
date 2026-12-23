@@ -40,15 +40,20 @@ func TestSample(t *testing.T) {
 	}
 }
 
-func TestBroken(t *testing.T) {
+func TestSample1(t *testing.T) {
 	grids := `
-#########################
-#@..#.#@....#...#.#.....#
-#.###.#.#####.#.#.#####.#
-#.....#.#...#.#.#.#.#...#
-#####.#.#.###.###.#.#.###
-#....S#....S#.....#.....#
-#########################
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
 `
-	SolvePart1(grids)
+	solution := SolvePart1(grids)
+	correct := 28
+	if solution != correct {
+		t.Logf("Expected %d, got %d", correct, solution)
+		t.Fail()
+	}
 }
