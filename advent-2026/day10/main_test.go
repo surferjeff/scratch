@@ -57,3 +57,21 @@ func TestSample1(t *testing.T) {
 		t.Fail()
 	}
 }
+
+func TestSample2(t *testing.T) {
+	grids := `
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+`
+	solution := SolvePart2(grids)
+	correct := 28
+	if solution != correct {
+		t.Logf("Expected %d, got %d", correct, solution)
+		t.Fail()
+	}
+}

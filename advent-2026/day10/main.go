@@ -212,11 +212,25 @@ func SolveGrid2(g Grid) int {
 					nextRobots[i] = robot
 				}
 			}
-			key := keyFor(nextRobots)
-			if !seen[key] {
-
+			nextKey := keyFor(nextRobots)
+			if nextKey == sheltersKey {
+				return 100
 			}
+			if seen[nextKey] {
+				continue
+			}
+			seen[nextKey] = true
+			q.Push(nextRobots)
 		}
 	}
-	return len(shelters) + len(robots)
+	panic("No path found.")
+}
+
+func SolvePart2(text string) int {
+	grids := GridsFromText(text)
+	product := 1
+	for _, grid := range grids {
+		product *= SolveGrid2(grid)
+	}
+	return product
 }
