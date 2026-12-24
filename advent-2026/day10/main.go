@@ -116,7 +116,7 @@ func SolveOne(g Grid) int {
 // Returns the shelter coordinate, robot coordinate, and length of path.
 func FindNearestRobot(g Grid, shelters []Coord) (Coord, Coord, int) {
 	// Now find the path from a shelter to the nearest robot.
-	var q Queue
+	var q Queue[Path]
 	visited := NewGrid(g.width, g.height, 1)
 	for _, shelter := range shelters {
 		path := Path{shelter: shelter, head: shelter, length: 1}
@@ -154,22 +154,22 @@ type Path struct {
 	length        int
 }
 
-type Queue struct {
-	front, back []Path
+type Queue[T any] struct {
+	front, back []T
 }
 
-func (q *Queue) Push(path Path) {
+func (q *Queue[T]) Push(path T) {
 	q.back = append(q.back, path)
 }
 
-func (q *Queue) Pop() Path {
+func (q *Queue[T]) Pop() T {
 	if len(q.front) == 0 {
 		q.front = q.back
 		slices.Reverse(q.front)
 		q.back = nil
 	}
 	if len(q.front) == 0 {
-		var zero Path
+		var zero T
 		return zero
 	} else {
 		newLen := len(q.front) - 1
@@ -177,4 +177,46 @@ func (q *Queue) Pop() Path {
 		q.front = q.front[0:newLen]
 		return path
 	}
+}
+
+func SolveGrid2(g Grid) int {
+	var shelters, robots []Coord
+	for i, c := range g.grid {
+		switch c {
+		case 'S':
+			shelters = append(shelters, Coord{X: i % g.width, Y: i / g.width})
+		case '@':
+			robots = append(robots, Coord{X: i % g.width, Y: i / g.width})
+		}
+	}
+	keyFor := func(robots []Coord) string {
+		var builder strings.Builder
+		for _, robot := range robots {
+			fmt.Fprintf(&builder, "%d,%d ", robot.X, robot.Y)
+		}
+		return builder.String()
+	}
+	seen := make(map[string]bool)
+	sheltersKey := keyFor(shelters)
+	var q Queue[[]Coord]
+	q.Push(robots)
+	seen[keyFor(robots)] = true
+	for robots = q.Pop(); len(robots) > 0; robots = q.Pop() {
+		for _, dir := range directions {
+			nextRobots := make([]Coord, len(robots))
+			for i, robot := range robots {
+				dirbot := Coord{robot.X + dir.X, robot.Y + dir.Y}
+				if g.get(dirbot.X, dirbot.Y) == '.' {
+					nextRobots[i] = dirbot
+				} else {
+					nextRobots[i] = robot
+				}
+			}
+			key := keyFor(nextRobots)
+			if !seen[key] {
+
+			}
+		}
+	}
+	return len(shelters) + len(robots)
 }
