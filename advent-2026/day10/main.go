@@ -191,7 +191,15 @@ func SolveGrid2(g Grid) int {
 	}
 	keyFor := func(robots []Coord) string {
 		var builder strings.Builder
-		for _, robot := range robots {
+		sorted := make([]Coord, len(robots))
+		copy(sorted, robots)
+		slices.SortFunc(sorted, func(a, b Coord) int {
+			if a.X != b.X {
+				return a.X - b.X
+			}
+			return a.Y - b.Y
+		})
+		for _, robot := range sorted {
 			fmt.Fprintf(&builder, "%d,%d ", robot.X, robot.Y)
 		}
 		return builder.String()
