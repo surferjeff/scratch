@@ -1,6 +1,7 @@
 package main
 
 import (
+	"container/heap"
 	"fmt"
 	"io/fs"
 	"os"
@@ -164,6 +165,10 @@ func (q *Queue[T]) Push(path T) {
 	q.back = append(q.back, path)
 }
 
+func (q *Queue[T]) Empty() bool {
+	return len(q.front) == 0 && len(q.back) == 0
+}
+
 func (q *Queue[T]) Pop() T {
 	if len(q.front) == 0 {
 		q.front = q.back
@@ -181,6 +186,35 @@ func (q *Queue[T]) Pop() T {
 	}
 }
 
+type PQItem struct {
+	robots   []Coord
+	key      string
+	steps    int
+	h        int
+	priority int
+}
+
+type PriorityQueue []*PQItem
+
+func (pq PriorityQueue) Len() int { return len(pq) }
+func (pq PriorityQueue) Less(i, j int) bool {
+	if pq[i].priority == pq[j].priority {
+		return pq[i].h < pq[j].h
+	}
+	return pq[i].priority < pq[j].priority
+}
+func (pq PriorityQueue) Swap(i, j int) { pq[i], pq[j] = pq[j], pq[i] }
+
+func (pq *PriorityQueue) Push(x any) { *pq = append(*pq, x.(*PQItem)) }
+func (pq *PriorityQueue) Pop() any {
+	old := *pq
+	n := len(old)
+	item := old[n-1]
+	old[n-1] = nil
+	*pq = old[0 : n-1]
+	return item
+}
+
 func SolveGrid2(g Grid) int {
 	var shelters, robots []Coord
 	for i, c := range g.grid {
@@ -192,6 +226,46 @@ func SolveGrid2(g Grid) int {
 			g.grid[i] = '.'
 		}
 	}
+
+	dist := make([]int, g.width*g.height)
+	for i := range dist {
+		dist[i] = -1
+	}
+	var dq Queue[Coord]
+	for _, s := range shelters {
+		dist[s.Y*g.width+s.X] = 0
+		dq.Push(s)
+	}
+	for !dq.Empty() {
+		curr := dq.Pop()
+		d := dist[curr.Y*g.width+curr.X]
+		for _, dir := range directions {
+			neighbor := Coord{X: curr.X + dir.X, Y: curr.Y + dir.Y}
+			if neighbor.X < 0 || neighbor.X >= g.width || neighbor.Y < 0 || neighbor.Y >= g.height {
+				continue
+			}
+			if dist[neighbor.Y*g.width+neighbor.X] != -1 {
+				continue
+			}
+			c := g.get(neighbor.X, neighbor.Y)
+			if c == '.' || c == 'S' {
+				dist[neighbor.Y*g.width+neighbor.X] = d + 1
+				dq.Push(neighbor)
+			}
+		}
+	}
+
+	getH := func(robs []Coord) int {
+		maxD := 0
+		for _, r := range robs {
+			d := dist[r.Y*g.width+r.X]
+			if d > maxD {
+				maxD = d
+			}
+		}
+		return maxD
+	}
+
 	keyFor := func(robots []Coord) string {
 		var builder strings.Builder
 		sorted := make([]Coord, len(robots))
@@ -209,20 +283,35 @@ func SolveGrid2(g Grid) int {
 	}
 	seen := make(map[string]bool)
 	sheltersKey := keyFor(shelters)
-	if keyFor(robots) == sheltersKey {
+	startKey := keyFor(robots)
+	if startKey == sheltersKey {
 		return 0
 	}
-	type State struct {
-		robots []Coord
-		steps  int
-	}
-	var q Queue[State]
-	q.Push(State{robots: robots, steps: 0})
-	seen[keyFor(robots)] = true
-	for state := q.Pop(); len(state.robots) > 0; state = q.Pop() {
+
+	pq := &PriorityQueue{}
+	heap.Init(pq)
+	startH := getH(robots)
+	heap.Push(pq, &PQItem{
+		robots:   robots,
+		key:      startKey,
+		steps:    0,
+		h:        startH,
+		priority: startH,
+	})
+
+	for pq.Len() > 0 {
+		curr := heap.Pop(pq).(*PQItem)
+		if curr.key == sheltersKey {
+			return curr.steps
+		}
+		if seen[curr.key] {
+			continue
+		}
+		seen[curr.key] = true
+
 		for _, dir := range directions {
-			nextRobots := make([]Coord, len(state.robots))
-			for i, robot := range state.robots {
+			nextRobots := make([]Coord, len(curr.robots))
+			for i, robot := range curr.robots {
 				dirbot := Coord{robot.X + dir.X, robot.Y + dir.Y}
 				c := g.get(dirbot.X, dirbot.Y)
 				if c == '.' || c == 'S' {
@@ -232,14 +321,18 @@ func SolveGrid2(g Grid) int {
 				}
 			}
 			nextKey := keyFor(nextRobots)
-			if nextKey == sheltersKey {
-				return state.steps + 1
-			}
 			if seen[nextKey] {
 				continue
 			}
-			seen[nextKey] = true
-			q.Push(State{robots: nextRobots, steps: state.steps + 1})
+			nextSteps := curr.steps + 1
+			nextH := getH(nextRobots)
+			heap.Push(pq, &PQItem{
+				robots:   nextRobots,
+				key:      nextKey,
+				steps:    nextSteps,
+				h:        nextH,
+				priority: nextSteps + nextH,
+			})
 		}
 	}
 	panic("No path found.")
