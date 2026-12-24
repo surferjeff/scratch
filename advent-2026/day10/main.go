@@ -187,6 +187,7 @@ func SolveGrid2(g Grid) int {
 			shelters = append(shelters, Coord{X: i % g.width, Y: i / g.width})
 		case '@':
 			robots = append(robots, Coord{X: i % g.width, Y: i / g.width})
+			g.grid[i] = '.'
 		}
 	}
 	keyFor := func(robots []Coord) string {
@@ -206,13 +207,20 @@ func SolveGrid2(g Grid) int {
 	}
 	seen := make(map[string]bool)
 	sheltersKey := keyFor(shelters)
-	var q Queue[[]Coord]
-	q.Push(robots)
+	if keyFor(robots) == sheltersKey {
+		return 0
+	}
+	type State struct {
+		robots []Coord
+		steps  int
+	}
+	var q Queue[State]
+	q.Push(State{robots: robots, steps: 0})
 	seen[keyFor(robots)] = true
-	for robots = q.Pop(); len(robots) > 0; robots = q.Pop() {
+	for state := q.Pop(); len(state.robots) > 0; state = q.Pop() {
 		for _, dir := range directions {
-			nextRobots := make([]Coord, len(robots))
-			for i, robot := range robots {
+			nextRobots := make([]Coord, len(state.robots))
+			for i, robot := range state.robots {
 				dirbot := Coord{robot.X + dir.X, robot.Y + dir.Y}
 				c := g.get(dirbot.X, dirbot.Y)
 				if c == '.' || c == 'S' {
@@ -223,13 +231,13 @@ func SolveGrid2(g Grid) int {
 			}
 			nextKey := keyFor(nextRobots)
 			if nextKey == sheltersKey {
-				return 100
+				return state.steps + 1
 			}
 			if seen[nextKey] {
 				continue
 			}
 			seen[nextKey] = true
-			q.Push(nextRobots)
+			q.Push(State{robots: nextRobots, steps: state.steps + 1})
 		}
 	}
 	panic("No path found.")

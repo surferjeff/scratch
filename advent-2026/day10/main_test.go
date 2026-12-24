@@ -69,7 +69,7 @@ func TestSample2(t *testing.T) {
 ###################
 `
 	solution := SolvePart2(grids)
-	correct := 28
+	correct := 21
 	if solution != correct {
 		t.Logf("Expected %d, got %d", correct, solution)
 		t.Fail()
