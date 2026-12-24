@@ -206,7 +206,8 @@ func SolveGrid2(g Grid) int {
 			nextRobots := make([]Coord, len(robots))
 			for i, robot := range robots {
 				dirbot := Coord{robot.X + dir.X, robot.Y + dir.Y}
-				if g.get(dirbot.X, dirbot.Y) == '.' {
+				c := g.get(dirbot.X, dirbot.Y)
+				if c == '.' || c == 'S' {
 					nextRobots[i] = dirbot
 				} else {
 					nextRobots[i] = robot
