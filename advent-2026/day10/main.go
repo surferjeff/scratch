@@ -15,6 +15,8 @@ func main() {
 	}
 	solution := SolvePart1(string(input))
 	fmt.Printf("part 1: %d\n", solution)
+	solution = SolvePart2(string(input))
+	fmt.Printf("part 2: %d\n", solution)
 }
 
 type Grid struct {
