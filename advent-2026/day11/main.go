@@ -2,8 +2,19 @@ package main
 
 import (
 	"fmt"
+	"io/fs"
+	"os"
 	"strings"
 )
+
+func main() {
+	input, err := fs.ReadFile(os.DirFS("."), "input.txt")
+	if nil != err {
+		panic(err)
+	}
+	n := EvalText(string(input), 2026)
+	fmt.Printf("part 1: %d\n", n)
+}
 
 func Eval(line string, acc int) int {
 	line = strings.TrimSpace(line)
