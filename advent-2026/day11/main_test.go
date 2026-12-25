@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 const sample = `
 acc = acc + 48 if acc < 460
@@ -42,4 +45,14 @@ func Test2(t *testing.T) {
 	for _, n := range ns {
 		test2(t, n)
 	}
+	solutions := SolvePart2(sample, 2026)
+	if len(solutions) != len(ns) {
+		t.Fatalf("expected %d solutions, got %d", len(ns), len(solutions))
+	}
+	for i := range solutions {
+		if solutions[i] != ns[i] {
+			t.Fatalf("at index %d: expected %d, got %d", i, ns[i], solutions[i])
+		}
+	}
+	_ = slices.Equal(solutions, ns)
 }
